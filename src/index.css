@@ -1,0 +1,423 @@
+@import "tailwindcss";
+
+:root {
+  --gobo-bg: #0b0a0f;
+  --gobo-surface: #14131a;
+  --gobo-ink: #f3f3f1;
+  --gobo-muted: #8e8d94;
+  --gobo-dim: #67666c;
+  --gobo-border: rgba(255, 255, 255, 0.14);
+  --gobo-accent: #9fd7ff;
+  --gobo-sent: #2ad6c1;
+  --gobo-error: #ff9a70;
+
+  --font-geist: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease-gobo: cubic-bezier(0.22, 0.31, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--gobo-bg);
+  color: var(--gobo-ink);
+  font-family: var(--font-geist);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background-color: var(--gobo-bg);
+  color: var(--gobo-ink);
+  overflow-x: clip;
+}
+
+section[id],
+div[id] {
+  scroll-margin-top: 96px;
+}
+
+/* Exact Gobo Typography Presets */
+.gobo-logo-type {
+  font-family: var(--font-geist);
+  font-size: 104px;
+  font-weight: 700;
+  letter-spacing: -0.07em;
+  line-height: 0.78em;
+  color: var(--gobo-ink);
+}
+
+.gobo-nav-type {
+  font-family: var(--font-geist-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  line-height: 1.15em;
+  text-transform: uppercase;
+  color: var(--gobo-ink);
+  transition: color 0.2s ease;
+}
+
+.gobo-kicker-type {
+  font-family: var(--font-geist-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.15em;
+  text-transform: uppercase;
+  color: var(--gobo-muted);
+}
+
+.gobo-socials-type {
+  font-family: var(--font-geist-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.15em;
+  text-transform: uppercase;
+  color: var(--gobo-muted);
+  transition: color 0.2s ease;
+}
+
+.gobo-socials-type:hover {
+  color: var(--gobo-ink);
+}
+
+.gobo-sup-type {
+  font-family: var(--font-geist-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0em;
+  line-height: 1em;
+  color: var(--gobo-muted);
+}
+
+.gobo-hero-h1 {
+  font-family: var(--font-geist);
+  font-size: clamp(20px, 1.75vw, 25px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.06em;
+  color: var(--gobo-ink);
+}
+
+.gobo-page-h1 {
+  font-family: var(--font-geist);
+  font-size: 84px;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.92em;
+  color: var(--gobo-ink);
+}
+
+.gobo-section-h2 {
+  font-family: var(--font-geist);
+  font-size: 72px;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.98em;
+  color: var(--gobo-ink);
+}
+
+.gobo-contact-h1 {
+  font-family: var(--font-geist);
+  font-size: 92px;
+  font-weight: 700;
+  letter-spacing: -0.056em;
+  line-height: 0.94em;
+  color: var(--gobo-ink);
+}
+
+.gobo-contact-form-h2 {
+  font-family: var(--font-geist);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1em;
+  color: var(--gobo-ink);
+}
+
+.gobo-cta-h2 {
+  font-family: var(--font-geist);
+  font-size: 48px;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.98em;
+  color: var(--gobo-ink);
+}
+
+.gobo-card-h3 {
+  font-family: var(--font-geist);
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1em;
+  color: var(--gobo-ink);
+}
+
+.gobo-item-h3 {
+  font-family: var(--font-geist);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15em;
+  color: var(--gobo-ink);
+}
+
+.gobo-lead-p {
+  font-family: var(--font-geist);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.35em;
+  color: var(--gobo-ink);
+}
+
+.gobo-body-p {
+  font-family: var(--font-geist);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.55em;
+  color: var(--gobo-ink);
+}
+
+.gobo-mono-link {
+  font-family: var(--font-geist-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.45em;
+  text-transform: uppercase;
+  color: var(--gobo-ink);
+  transition: color 0.2s ease;
+}
+
+.gobo-mono-link:hover {
+  color: var(--gobo-muted);
+}
+
+.gobo-contact-addr {
+  font-family: var(--font-geist-mono);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.35em;
+  text-transform: uppercase;
+  color: var(--gobo-ink);
+  transition: color 0.2s ease;
+}
+
+.gobo-contact-addr:hover {
+  color: var(--gobo-muted);
+}
+
+.gobo-menu-link {
+  font-family: var(--font-geist-mono);
+  font-size: 43px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1em;
+  text-transform: uppercase;
+  color: var(--gobo-ink);
+}
+
+/* Tablet breakpoint: 810px - 1199.98px */
+@media (max-width: 1199.98px) {
+  .gobo-logo-type {
+    font-size: 84px;
+  }
+  .gobo-hero-h1 {
+    font-size: clamp(19px, 2.3vw, 24px);
+  }
+  .gobo-page-h1 {
+    font-size: 64px;
+  }
+  .gobo-section-h2 {
+    font-size: 52px;
+  }
+  .gobo-contact-h1 {
+    font-size: 64px;
+  }
+  .gobo-contact-form-h2 {
+    font-size: 36px;
+  }
+  .gobo-cta-h2 {
+    font-size: 34px;
+  }
+  .gobo-card-h3 {
+    font-size: 32px;
+  }
+  .gobo-item-h3 {
+    font-size: 22px;
+  }
+  .gobo-lead-p {
+    font-size: 19px;
+  }
+}
+
+/* Mobile breakpoint: <= 809.98px */
+@media (max-width: 809.98px) {
+  .gobo-logo-type {
+    font-size: clamp(34px, 9.5vw, 44px);
+  }
+  .gobo-hero-h1 {
+    font-size: clamp(16px, 4.1vw, 20px);
+    line-height: 1.14em;
+  }
+  .gobo-page-h1 {
+    font-size: 44px;
+    letter-spacing: -0.045em;
+  }
+  .gobo-section-h2 {
+    font-size: 38px;
+  }
+  .gobo-contact-h1 {
+    font-size: 48px;
+  }
+  .gobo-contact-form-h2 {
+    font-size: 30px;
+  }
+  .gobo-cta-h2 {
+    font-size: 29px;
+    letter-spacing: -0.045em;
+    line-height: 1em;
+  }
+  .gobo-card-h3 {
+    font-size: 26px;
+  }
+  .gobo-item-h3 {
+    font-size: 20px;
+  }
+  .gobo-lead-p {
+    font-size: 18px;
+  }
+  .gobo-body-p {
+    font-size: 15px;
+  }
+  .gobo-contact-addr {
+    font-size: 16px;
+  }
+}
+
+/* Keyframes matching Gobo */
+@keyframes goboFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes goboBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes goboSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes goboLampPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-gobo-anim],
+  [data-gobo-spin] {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Gobo open cursor label */
+.gobo-open-label {
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+[data-show="1"] > .gobo-open-label {
+  opacity: 1;
+  transition-delay: 0.14s;
+}
+
+/* Gobo Contact autofill & validation */
+form input:-webkit-autofill,
+form input:-webkit-autofill:hover,
+form input:-webkit-autofill:focus,
+form textarea:-webkit-autofill {
+  -webkit-text-fill-color: #f3f3f1 !important;
+  caret-color: #f3f3f1;
+  transition: background-color 600000s 0s, color 600000s 0s !important;
+}
+
+.gobo-send-btn .br {
+  transition: transform 0.45s cubic-bezier(0.22, 0.31, 0, 1);
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .gobo-send-btn:not(:disabled):hover .br:first-child {
+    transform: translateX(-8px);
+  }
+  .gobo-send-btn:not(:disabled):hover .br:last-child {
+    transform: translateX(8px);
+  }
+}
+
+/* Gobo Service / Skill row hover shift & dim */
+.gobo-skill-row {
+  cursor: pointer;
+}
+.gobo-skill-row .gobo-skill-name {
+  transition: translate 0.35s cubic-bezier(0.22, 0.31, 0, 1), color 0.3s ease;
+}
+.gobo-skill-list:hover .gobo-skill-row:not(:hover) .gobo-skill-name,
+.gobo-skill-list[data-has-active="1"] .gobo-skill-row:not([data-on="1"]) .gobo-skill-name {
+  color: var(--gobo-dim);
+}
+@media (hover: hover) {
+  .gobo-skill-row:hover .gobo-skill-name,
+  .gobo-skill-row[data-on="1"] .gobo-skill-name {
+    translate: 14px 0;
+    color: var(--gobo-ink);
+  }
+}
+
+/* Curved / Bent edge clipping for Gobo horizontal panels */
+.gobo-curved-panel {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Custom scrollbar subtle dark styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0a0f;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
