@@ -5,6 +5,8 @@ import {
   ProjectEntry,
   RESUME_CATEGORY_CARDS,
   ResumeCategoryCard,
+  SECTION_BACKGROUND_ASSETS,
+  SectionBackgroundConfig,
 } from '../data/resume'
 import { GOBO_EASE } from '../utils/decodeText'
 import { BracketButton } from './BracketButton'
@@ -16,6 +18,7 @@ interface CurvedHorizontalPanelProps {
   index: number
   total: number
   progress: MotionValue<number>
+  background?: SectionBackgroundConfig
   children: React.ReactNode
 }
 
@@ -23,6 +26,7 @@ const CurvedHorizontalPanel: React.FC<CurvedHorizontalPanelProps> = ({
   index,
   total,
   progress,
+  background,
   children,
 }) => {
   const step = 1 / Math.max(1, total - 1)
@@ -50,15 +54,15 @@ const CurvedHorizontalPanel: React.FC<CurvedHorizontalPanelProps> = ({
       <motion.div
         className="gobo-curved-panel"
         style={{
+          position: 'relative',
           width: '100%',
           height: '100%',
           maxHeight: 'calc(100vh - 164px)',
-          overflowY: 'auto',
-          overflowX: 'hidden',
-          padding: '24px 30px',
-          background:
-            'linear-gradient(180deg, rgba(20, 19, 26, 0.72) 0%, rgba(11, 10, 15, 0.86) 100%)',
-          backdropFilter: 'blur(8px)',
+          overflow: 'hidden',
+          background: background
+            ? '#0b0a0f'
+            : 'linear-gradient(180deg, rgba(20, 19, 26, 0.72) 0%, rgba(11, 10, 15, 0.86) 100%)',
+          backdropFilter: background ? undefined : 'blur(8px)',
           rotateY,
           y,
           scale,
@@ -67,7 +71,46 @@ const CurvedHorizontalPanel: React.FC<CurvedHorizontalPanelProps> = ({
           willChange: 'transform, opacity',
         }}
       >
-        {children}
+        {background && (
+          <>
+            <img
+              src={background.image}
+              alt=""
+              aria-hidden="true"
+              loading={index <= 1 ? 'eager' : 'lazy'}
+              decoding="async"
+              className="gobo-section-bg-img"
+              style={{
+                opacity: background.opacity,
+                ['--bg-pos-desk' as string]: background.positionDesktop,
+                ['--bg-pos-tab' as string]: background.positionTablet,
+                ['--bg-pos-mob' as string]: background.positionMobile,
+              }}
+            />
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                background: background.overlay,
+              }}
+            />
+          </>
+        )}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 1,
+            width: '100%',
+            height: '100%',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            padding: '24px 30px',
+          }}
+        >
+          {children}
+        </div>
       </motion.div>
     </div>
   )
@@ -1218,6 +1261,7 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                     index={idx}
                     total={panels.length}
                     progress={smoothProgress}
+                    background={SECTION_BACKGROUND_ASSETS[RESUME_CATEGORY_CARDS[idx].id]}
                   >
                     {content}
                   </CurvedHorizontalPanel>
@@ -1335,11 +1379,58 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
         >
           <GroundBackdrop beam={false} />
           <div
-            style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 80 }}
+            style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', gap: 56 }}
           >
-            {panels.map((content, idx) => (
-              <div key={RESUME_CATEGORY_CARDS[idx].id}>{content}</div>
-            ))}
+            {panels.map((content, idx) => {
+              const cardId = RESUME_CATEGORY_CARDS[idx].id
+              const bg = SECTION_BACKGROUND_ASSETS[cardId]
+              if (!bg) {
+                return (
+                  <div key={cardId} style={{ padding: '12px 0' }}>
+                    {content}
+                  </div>
+                )
+              }
+              return (
+                <div
+                  key={cardId}
+                  style={{
+                    position: 'relative',
+                    overflow: 'hidden',
+                    borderRadius: 12,
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: '#0b0a0f',
+                  }}
+                >
+                  <img
+                    src={bg.image}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    className="gobo-section-bg-img"
+                    style={{
+                      opacity: bg.opacity,
+                      ['--bg-pos-desk' as string]: bg.positionDesktop,
+                      ['--bg-pos-tab' as string]: bg.positionTablet,
+                      ['--bg-pos-mob' as string]: bg.positionMobile,
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      pointerEvents: 'none',
+                      background: bg.overlay,
+                    }}
+                  />
+                  <div style={{ position: 'relative', zIndex: 1, padding: '22px 16px 26px' }}>
+                    {content}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}

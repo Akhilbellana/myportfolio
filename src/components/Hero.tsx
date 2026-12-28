@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { PORTFOLIO_DATA, RESUME_CATEGORY_CARDS, ResumeCategoryCard } from '../data/resume'
+import {
+  PORTFOLIO_DATA,
+  RESUME_CATEGORY_CARDS,
+  ResumeCategoryCard,
+  SECTION_BACKGROUND_ASSETS,
+} from '../data/resume'
 import { GOBO_EASE } from '../utils/decodeText'
 import { GlassCube } from './GlassCube'
 import { StripProgress, WorkStrip } from './WorkStrip'
@@ -20,6 +25,7 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onSelectCard, onNavigateSection }) => {
+  const heroBg = SECTION_BACKGROUND_ASSETS.hero
   const [isDesktopOrTablet, setIsDesktopOrTablet] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 810px)').matches : true
   )
@@ -45,6 +51,41 @@ export const Hero: React.FC<HeroProps> = ({ onSelectCard, onNavigateSection }) =
       }}
       className="max-[809px]:!min-h-0 max-[809px]:!h-[100svh]"
     >
+      {/* Dedicated Hero Background Artwork Layer (centralized in SECTION_BACKGROUND_ASSETS) */}
+      {heroBg && (
+        <>
+          <div
+            aria-hidden="true"
+            className="gobo-hero-bg-image"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 0,
+              pointerEvents: 'none',
+              backgroundImage: `url(${heroBg.image})`,
+              backgroundSize: 'cover',
+              backgroundRepeat: 'no-repeat',
+              opacity: heroBg.opacity,
+              ['--bg-pos-desk' as string]: heroBg.positionDesktop,
+              ['--bg-pos-tab' as string]: heroBg.positionTablet,
+              ['--bg-pos-mob' as string]: heroBg.positionMobile,
+            }}
+          />
+
+          {/* Subtle Readability Scrim (keeps artwork vivid while preserving Gobo contrast) */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 0,
+              pointerEvents: 'none',
+              background: heroBg.overlay,
+            }}
+          />
+        </>
+      )}
+
       {/* WebGL Curved Drifting Resume Category Strip */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 1 }}>
         <WorkStrip
@@ -54,6 +95,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectCard, onNavigateSection }) =
           drift={30}
           bendEdges
           motion
+          transparentBg
           onSelectCard={onSelectCard}
         />
       </div>
@@ -69,7 +111,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectCard, onNavigateSection }) =
             pointerEvents: 'none',
           }}
         >
-          <GlassCube placement="Hero" size={112} appearDelay={1.35} motion />
+          <GlassCube placement="Hero" size={96} appearDelay={1.35} motion />
         </div>
       )}
 

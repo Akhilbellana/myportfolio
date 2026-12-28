@@ -22,7 +22,7 @@ uniform float uVert; uniform float uA0; uniform float uC0; uniform float uLo; un
 uniform float uShrink; uniform float uTime; uniform float uIntro; uniform float uWob;
 uniform float uE0; uniform float uMag; uniform float uLift; uniform float uVMag; uniform float uBendAmt;
 uniform vec3 uCube; uniform vec3 uLabel; uniform vec3 uTint; uniform float uTintAmt;
-uniform float uHover; uniform float uHoverT; uniform float uSeed;
+uniform float uHover; uniform float uHoverT; uniform float uSeed; uniform float uTransBg;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float sdBox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r; }
@@ -30,11 +30,11 @@ float eOut(float x){ return 1.0 - pow(1.0 - x, 3.0); }
 float eInOut(float x){ return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) * 0.5; }
 float oval(vec2 uv, vec2 c, vec2 r, float fall){ return pow(clamp(1.0 - length((uv - c) / r), 0.0, 1.0), fall); }
 
-vec3 bg(vec2 p){
+vec3 bgGlow(vec2 p){
   vec2 uv = p / uRes;
   float t = uTime;
   vec2 w = uv + 0.03 * vec2(sin(uv.y * 3.1 + t * 0.23), cos(uv.x * 2.6 - t * 0.19));
-  vec3 col = mix(vec3(0.052, 0.048, 0.068), vec3(0.026, 0.025, 0.034), uv.y);
+  vec3 col = vec3(0.0);
   vec3 ultra = vec3(0.16, 0.23, 1.0), violet = vec3(0.50, 0.22, 0.95), teal = vec3(0.0, 0.66, 0.60);
   vec3 plum = vec3(0.66, 0.13, 0.46), ember = vec3(0.90, 0.36, 0.10);
   vec3 top = mix(mix(ultra, violet, 0.5 + 0.5 * sin(t * 0.11)), teal, (0.5 + 0.5 * sin(t * 0.07 + 1.7)) * 0.55);
@@ -44,6 +44,11 @@ vec3 bg(vec2 p){
   col += mix(teal, ultra, 0.5 + 0.5 * sin(t * 0.12 + 2.4)) * oval(w, vec2(0.9 + 0.05 * cos(t * 0.11), 1.06), vec2(0.56, 0.44), 1.8) * 0.26;
   col += mix(uTint, top, 0.3) * oval(w, vec2(0.5, 0.5), vec2(0.42, 0.3), 2.2) * 0.07 * uTintAmt;
   return col;
+}
+
+vec3 bg(vec2 p){
+  vec2 uv = p / uRes;
+  return mix(vec3(0.052, 0.048, 0.068), vec3(0.026, 0.025, 0.034), uv.y) + bgGlow(p);
 }
 
 vec4 strip(vec2 p){
@@ -123,11 +128,48 @@ vec2 bendMap(vec2 p, out float t, out float sg){
 
 void main(){
   vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uRes;
-  vec3 col;
-  vec3 base = bg(p);
+  float fadeMask = smoothstep(uFade.x, uFade.y, p.y) * (1.0 - smoothstep(uFade.z, uFade.w, p.y));
+  float grain = (hash(p * uDpr + fract(uTime) * 61.0) - 0.5) * 0.022;
   vec4 s;
   float t, sg;
   vec2 q = bendMap(p, t, sg);
+
+  if (uTransBg > 0.5) {
+    vec3 cardRgb = vec3(0.0);
+    float cardA = 0.0;
+    if (t < 0.002) {
+      s = strip(q);
+      cardRgb = s.rgb;
+      cardA = s.a;
+    } else {
+      vec2 dd = vec2(sg * 18.0, -sg * 6.0) * t * t;
+      if (uVert > 0.5) dd = dd.yx;
+      vec3 accRgb = vec3(0.0); vec3 ws = vec3(0.0); float al = 0.0;
+      for (int i = 0; i < 7; i++) {
+        float k = float(i) / 6.0;
+        vec3 w = vec3(exp(-pow(k / 0.38, 2.0)), exp(-pow((k - 0.5) / 0.38, 2.0)), exp(-pow((k - 1.0) / 0.38, 2.0)));
+        s = strip(q + dd * (k - 0.5));
+        accRgb += s.rgb * w; ws += w; al += s.a;
+      }
+      cardRgb = accRgb / ws;
+      cardA = al / 7.0;
+      float hl = smoothstep(0.03, 0.2, t) * (1.0 - smoothstep(0.2, 0.5, t));
+      cardRgb = cardRgb * (1.0 - 0.3 * t * t) + vec3(0.08) * hl * cardA;
+    }
+    cardRgb *= fadeMask;
+    cardA *= fadeMask;
+    vec3 glow = bgGlow(p);
+    float glowA = clamp(max(glow.r, max(glow.g, glow.b)) * 0.85, 0.0, 0.34);
+    vec3 glowRgb = glow * 0.65;
+    vec3 outRgb = cardRgb + glowRgb * (1.0 - cardA);
+    float outA = cardA + glowA * (1.0 - cardA);
+    outRgb += grain * outA;
+    gl_FragColor = vec4(clamp(outRgb, 0.0, outA), clamp(outA, 0.0, 1.0));
+    return;
+  }
+
+  vec3 col;
+  vec3 base = bg(p);
   if (t < 0.002) {
     s = strip(q); col = s.rgb + base * (1.0 - s.a);
   } else {
@@ -145,14 +187,14 @@ void main(){
     float hl = smoothstep(0.03, 0.2, t) * (1.0 - smoothstep(0.2, 0.5, t));
     col = mix(col, col * (1.0 - 0.3 * t * t) + vec3(0.08) * hl, al);
   }
-  col = mix(base, col, smoothstep(uFade.x, uFade.y, p.y) * (1.0 - smoothstep(uFade.z, uFade.w, p.y)));
-  col += (hash(p * uDpr + fract(uTime) * 61.0) - 0.5) * 0.022;
+  col = mix(base, col, fadeMask);
+  col += grain;
   gl_FragColor = vec4(col, 1.0);
 }
 `
 
 const UNIFORM_NAMES =
-  'uRes.uDpr.uAtlas.uGrid.uN.uOffset.uS.uGap.uLabH.uVert.uA0.uC0.uLo.uHi.uStride.uFade.uRad.uShrink.uTime.uIntro.uWob.uE0.uMag.uLift.uVMag.uBendAmt.uCube.uLabel.uTint.uTintAmt.uHover.uHoverT.uSeed'.split(
+  'uRes.uDpr.uAtlas.uGrid.uN.uOffset.uS.uGap.uLabH.uVert.uA0.uC0.uLo.uHi.uStride.uFade.uRad.uShrink.uTime.uIntro.uWob.uE0.uMag.uLift.uVMag.uBendAmt.uCube.uLabel.uTint.uTintAmt.uHover.uHoverT.uSeed.uTransBg'.split(
     '.'
   )
 
@@ -193,6 +235,7 @@ interface WorkStripProps {
   drift?: number
   bendEdges?: boolean
   motion?: boolean
+  transparentBg?: boolean
   onSelectCard: (card: ResumeCategoryCard) => void
 }
 
@@ -203,6 +246,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
   drift = 30,
   bendEdges = true,
   motion = true,
+  transparentBg = false,
   onSelectCard,
 }) => {
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -368,8 +412,8 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       try {
         gl = canvas.getContext('webgl', {
           antialias: false,
-          alpha: false,
-          premultipliedAlpha: false,
+          alpha: transparentBg,
+          premultipliedAlpha: transparentBg,
         })
       } catch {
         gl = null
@@ -901,6 +945,10 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
 
       if (gl && !gl.isContextLost()) {
         gl.viewport(0, 0, canvas.width, canvas.height)
+        if (transparentBg) {
+          gl.clearColor(0, 0, 0, 0)
+          gl.clear(gl.COLOR_BUFFER_BIT)
+        }
         gl.uniform2f(uniforms.uRes, W, H)
         gl.uniform1f(uniforms.uDpr, dpr)
         gl.uniform1i(uniforms.uAtlas, 0)
@@ -934,6 +982,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         gl.uniform1f(uniforms.uHover, hoverIdx === null ? -1e4 : hoverIdx)
         gl.uniform1f(uniforms.uHoverT, hoverT)
         gl.uniform1f(uniforms.uSeed, hoverSeed)
+        gl.uniform1f(uniforms.uTransBg, transparentBg ? 1 : 0)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
       }
 
@@ -1015,7 +1064,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       stripState.geo = null
       stripState.seek = null
     }
-  }, [cards, drift, bendEdges, motion])
+  }, [cards, drift, bendEdges, motion, transparentBg])
 
   return (
     <div
@@ -1025,7 +1074,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         width: '100%',
         height: '100%',
         overflow: 'hidden',
-        background: '#0b0a0f',
+        background: transparentBg ? 'transparent' : '#0b0a0f',
         touchAction: 'pan-y',
       }}
     >

@@ -75,6 +75,105 @@ export const CARD_IMAGE_ASSETS = {
   codingProfiles: '/placeholders/08-coding-profiles.svg',
 } as const
 
+export interface SectionBackgroundConfig {
+  image: string
+  positionDesktop: string
+  positionTablet: string
+  positionMobile: string
+  opacity: number
+  overlay: string
+}
+
+/**
+ * Centralized section background artwork paths — swap any file in `public/images/`
+ * or update its focal position, opacity, or readability overlay here.
+ */
+export const SECTION_BACKGROUND_ASSETS: Partial<
+  Record<ResumeCategoryCard['id'] | 'hero', SectionBackgroundConfig>
+> = {
+  hero: {
+    image: '/images/hero-background.webp',
+    positionDesktop: 'center 22%',
+    positionTablet: 'center 24%',
+    positionMobile: '46% 24%',
+    opacity: 0.5,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.44) 0%, rgba(11,10,15,0.06) 34%, rgba(11,10,15,0.14) 64%, rgba(11,10,15,0.72) 100%), radial-gradient(65% 48% at 0% 100%, rgba(11,10,15,0.58) 0%, transparent 72%)',
+  },
+  'about-me': {
+    image: '/images/bg-about-me.webp',
+    positionDesktop: '38% 36%',
+    positionTablet: '38% 34%',
+    positionMobile: '36% 28%',
+    opacity: 0.44,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.68) 0%, rgba(11,10,15,0.48) 46%, rgba(11,10,15,0.82) 100%), radial-gradient(70% 60% at 68% 45%, rgba(11,10,15,0.42) 0%, transparent 80%)',
+  },
+  education: {
+    image: '/images/bg-education.webp',
+    positionDesktop: 'center 24%',
+    positionTablet: 'center 22%',
+    positionMobile: '62% 22%',
+    opacity: 0.46,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.66) 0%, rgba(11,10,15,0.42) 50%, rgba(11,10,15,0.80) 100%)',
+  },
+  projects: {
+    image: '/images/bg-projects.webp',
+    positionDesktop: 'center 42%',
+    positionTablet: 'center 40%',
+    positionMobile: '50% 42%',
+    opacity: 0.46,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.70) 0%, rgba(11,10,15,0.46) 46%, rgba(11,10,15,0.84) 100%)',
+  },
+  skills: {
+    image: '/images/bg-skills.webp',
+    positionDesktop: 'center 32%',
+    positionTablet: 'center 30%',
+    positionMobile: '48% 30%',
+    opacity: 0.42,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.72) 0%, rgba(11,10,15,0.52) 48%, rgba(11,10,15,0.86) 100%)',
+  },
+  coursework: {
+    image: '/images/bg-coursework.webp',
+    positionDesktop: 'center 24%',
+    positionTablet: 'center 24%',
+    positionMobile: '52% 24%',
+    opacity: 0.44,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.68) 0%, rgba(11,10,15,0.46) 46%, rgba(11,10,15,0.86) 100%)',
+  },
+  certifications: {
+    image: '/images/bg-certifications.webp',
+    positionDesktop: 'center 22%',
+    positionTablet: 'center 22%',
+    positionMobile: '52% 22%',
+    opacity: 0.48,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.64) 0%, rgba(11,10,15,0.38) 50%, rgba(11,10,15,0.78) 100%)',
+  },
+  achievements: {
+    image: '/images/bg-achievements.webp',
+    positionDesktop: 'center 26%',
+    positionTablet: 'center 26%',
+    positionMobile: '62% 28%',
+    opacity: 0.44,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.72) 0%, rgba(11,10,15,0.50) 48%, rgba(11,10,15,0.86) 100%)',
+  },
+  'coding-profiles': {
+    image: '/images/bg-coding-profiles.webp',
+    positionDesktop: 'center 42%',
+    positionTablet: 'center 42%',
+    positionMobile: 'center 42%',
+    opacity: 0.4,
+    overlay:
+      'linear-gradient(180deg, rgba(11,10,15,0.78) 0%, rgba(11,10,15,0.64) 50%, rgba(11,10,15,0.86) 100%)',
+  },
+}
+
 export const RESUME_CATEGORY_CARDS: ResumeCategoryCard[] = [
   {
     number: '01',

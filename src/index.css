@@ -239,8 +239,46 @@ div[id] {
   color: var(--gobo-ink);
 }
 
+/* Responsive section & hero background positioning driven by SECTION_BACKGROUND_ASSETS */
+.gobo-hero-bg-image {
+  background-position: var(--bg-pos-desk, center 22%);
+}
+
+.gobo-section-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--bg-pos-desk, center center);
+  pointer-events: none;
+  user-select: none;
+  transform: scale(1);
+  transition: transform 0.9s var(--ease-gobo), opacity 0.5s ease;
+  will-change: transform;
+}
+
+@media (hover: hover) {
+  .gobo-curved-panel:hover .gobo-section-bg-img {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gobo-section-bg-img {
+    transition: none;
+    transform: none !important;
+  }
+}
+
 /* Tablet breakpoint: 810px - 1199.98px */
 @media (max-width: 1199.98px) {
+  .gobo-hero-bg-image {
+    background-position: var(--bg-pos-tab, center 24%);
+  }
+  .gobo-section-bg-img {
+    object-position: var(--bg-pos-tab, center center);
+  }
   .gobo-logo-type {
     font-size: 84px;
   }
@@ -280,6 +318,12 @@ div[id] {
 
 /* Mobile breakpoint: <= 809.98px */
 @media (max-width: 809.98px) {
+  .gobo-hero-bg-image {
+    background-position: var(--bg-pos-mob, 46% 24%);
+  }
+  .gobo-section-bg-img {
+    object-position: var(--bg-pos-mob, center center);
+  }
   .gobo-logo-type {
     font-size: clamp(42px, 12vw, 56px);
   }
