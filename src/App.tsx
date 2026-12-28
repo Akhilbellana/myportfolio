@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ProjectEntry } from './data/resume'
+import { ResumeCategoryCard } from './data/resume'
 import { ContactSection } from './components/ContactSection'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -14,11 +14,14 @@ export function App() {
   const navigateToSection = useCallback((id: string, instant = false) => {
     const panelMap: Record<string, number> = {
       insights: 0,
-      education: 0,
-      projects: 1,
-      skills: 2,
-      certifications: 3,
-      achievements: 4,
+      'about-me': 0,
+      education: 1,
+      projects: 2,
+      skills: 3,
+      coursework: 4,
+      certifications: 5,
+      achievements: 6,
+      'coding-profiles': 7,
     }
     if (id in panelMap && jumpToPanelRef.current && window.innerWidth >= 810) {
       jumpToPanelRef.current(panelMap[id], instant)
@@ -39,18 +42,13 @@ export function App() {
     return () => window.clearTimeout(timer)
   }, [navigateToSection])
 
-  const handleSelectProject = useCallback((project: ProjectEntry) => {
-    setExpandedProjectNumber(project.number)
+  const handleSelectCard = useCallback((card: ResumeCategoryCard) => {
     if (jumpToPanelRef.current && window.innerWidth >= 810) {
-      jumpToPanelRef.current(1)
+      jumpToPanelRef.current(card.panelIndex)
       return
     }
-    window.setTimeout(() => {
-      const target =
-        document.getElementById(`project-${project.number}`) ||
-        document.getElementById('projects')
-      target?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 60)
+    const target = document.getElementById(card.id)
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [])
 
   return (
@@ -65,7 +63,7 @@ export function App() {
       <Header onNavigateSection={navigateToSection} />
       <main>
         <Hero
-          onSelectProject={handleSelectProject}
+          onSelectCard={handleSelectCard}
           onNavigateSection={navigateToSection}
         />
         <ResumeSections

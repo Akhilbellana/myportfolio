@@ -1,16 +1,16 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { PORTFOLIO_DATA, ProjectEntry } from '../data/resume'
+import { PORTFOLIO_DATA, RESUME_CATEGORY_CARDS, ResumeCategoryCard } from '../data/resume'
 import { GOBO_EASE } from '../utils/decodeText'
 import { GlassCube } from './GlassCube'
 import { StripProgress, WorkStrip } from './WorkStrip'
 
 interface HeroProps {
-  onSelectProject: (project: ProjectEntry) => void
+  onSelectCard: (card: ResumeCategoryCard) => void
   onNavigateSection: (id: string) => void
 }
 
-export const Hero: React.FC<HeroProps> = ({ onSelectProject, onNavigateSection }) => {
+export const Hero: React.FC<HeroProps> = ({ onSelectCard, onNavigateSection }) => {
   return (
     <section
       id="top"
@@ -24,16 +24,16 @@ export const Hero: React.FC<HeroProps> = ({ onSelectProject, onNavigateSection }
       }}
       className="max-[809px]:!min-h-0 max-[809px]:!h-[100svh]"
     >
-      {/* WebGL Curved Drifting Project Strip */}
+      {/* WebGL Curved Drifting Resume Category Strip */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 1 }}>
         <WorkStrip
-          projects={PORTFOLIO_DATA.projects}
-          label="Selected projects"
+          cards={RESUME_CATEGORY_CARDS}
+          label="Selected resume"
           openLabel="Open"
           drift={30}
           bendEdges
           motion
-          onSelectProject={onSelectProject}
+          onSelectCard={onSelectCard}
         />
       </div>
 
@@ -106,7 +106,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectProject, onNavigateSection }
           </motion.h1>
         </div>
 
-        {/* Right Row: Lamp Status + Scroll Indicator */}
+        {/* Right Row: Lamp Status */}
         <div
           className="hidden min-[810px]:flex flex-col items-end gap-1 pb-1"
           style={{ flex: 'none', pointerEvents: 'auto' }}
@@ -166,7 +166,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectProject, onNavigateSection }
         <StripProgress />
       </motion.div>
 
-      {/* Curved Bottom Boundary Arch leading into Horizontal Resume Stage */}
+      {/* Curved Bottom Boundary Arch */}
       <div
         aria-hidden="true"
         style={{
@@ -184,10 +184,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectProject, onNavigateSection }
           preserveAspectRatio="none"
           style={{ width: '100%', height: '100%', display: 'block' }}
         >
-          <path
-            d="M0,22 L0,2 Q720,22 1440,2 L1440,22 Z"
-            fill="#0b0a0f"
-          />
+          <path d="M0,22 L0,2 Q720,22 1440,2 L1440,22 Z" fill="#0b0a0f" />
           <path
             d="M0,2 Q720,22 1440,2"
             fill="none"

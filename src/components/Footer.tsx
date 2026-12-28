@@ -99,7 +99,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
           >
             <div>
               <h2 className="gobo-cta-h2" style={{ margin: 0 }}>
-                {PORTFOLIO_DATA.brand}
+                {PORTFOLIO_DATA.footerBrand}
               </h2>
               <p
                 className="gobo-body-p"

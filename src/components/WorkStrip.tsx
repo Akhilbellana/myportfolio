@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ProjectEntry } from '../data/resume'
+import { ResumeCategoryCard } from '../data/resume'
 import { abbreviateStripTitle, GOBO_GLYPHS, prefersReducedMotion } from '../utils/decodeText'
 import { computeHeroStripGeo, stripState } from '../utils/stripState'
 
@@ -166,156 +166,44 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-function drawProjectTileToAtlas(
+function drawFallbackTile(
   ctx: CanvasRenderingContext2D,
-  project: ProjectEntry,
+  card: ResumeCategoryCard,
   x: number,
   y: number
 ) {
   const size = 512
-  // Authentic Gobo dark slate tile base
-  ctx.fillStyle = '#15141b'
+  ctx.fillStyle = '#1c1b21'
   ctx.fillRect(x, y, size, size)
-
-  const [r, g, b] = project.tintRgb.map((v) => Math.round(v * 255))
-
-  // Subtle restrained tonal depth (monochrome slate + faint tint)
-  const grad = ctx.createRadialGradient(
-    x + size * 0.28,
-    y + size * 0.25,
-    24,
-    x + size * 0.5,
-    y + size * 0.55,
-    size * 0.85
-  )
-  grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.20)`)
-  grad.addColorStop(0.5, 'rgba(32, 31, 40, 0.35)')
-  grad.addColorStop(1, 'rgba(11, 10, 15, 0.96)')
+  const [r, g, b] = card.tintRgb.map((v) => Math.round(v * 255))
+  const grad = ctx.createRadialGradient(x + 150, y + 140, 20, x + 256, y + 280, 420)
+  grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.72)`)
+  grad.addColorStop(1, '#0b0a0f')
   ctx.fillStyle = grad
   ctx.fillRect(x, y, size, size)
-
-  // Architectural hairline grid lines
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'
-  ctx.lineWidth = 1
-  for (let i = 1; i < 4; i++) {
-    const p = Math.round((size / 4) * i) + 0.5
-    ctx.beginPath()
-    ctx.moveTo(x + p, y + 32)
-    ctx.lineTo(x + p, y + size - 32)
-    ctx.stroke()
-
-    ctx.beginPath()
-    ctx.moveTo(x + 32, y + p)
-    ctx.lineTo(x + size - 32, y + p)
-    ctx.stroke()
-  }
-
-  // Distinct geometric emblem per project (01 = rings, 02 = stacked microservices, 03 = dual nodes)
-  ctx.save()
-  ctx.strokeStyle = 'rgba(243, 243, 241, 0.45)'
-  ctx.lineWidth = 1.5
-  const cx = x + size / 2
-  const cy = y + size / 2 - 14
-  if (project.number === '01') {
-    ctx.beginPath()
-    ctx.arc(cx - 28, cy, 58, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.arc(cx + 28, cy, 58, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.fillStyle = 'rgba(243, 243, 241, 0.75)'
-    ctx.beginPath()
-    ctx.arc(cx, cy, 5, 0, Math.PI * 2)
-    ctx.fill()
-  } else if (project.number === '02') {
-    for (let k = -1; k <= 1; k++) {
-      ctx.strokeRect(cx - 72 + k * 22, cy - 42 + k * 18, 124, 68)
-    }
-  } else {
-    ctx.beginPath()
-    ctx.moveTo(cx - 64, cy - 36)
-    ctx.lineTo(cx + 64, cy + 36)
-    ctx.moveTo(cx - 64, cy + 36)
-    ctx.lineTo(cx + 64, cy - 36)
-    ctx.stroke()
-    ctx.strokeRect(cx - 74, cy - 46, 148, 92)
-  }
-  ctx.restore()
-
-  // Editorial index + tag inside tile
   ctx.fillStyle = '#F3F3F1'
-  ctx.font = `500 22px 'Geist Mono', monospace`
-  ctx.textAlign = 'left'
-  ctx.fillText(project.number, x + 32, y + 54)
-
-  ctx.fillStyle = 'rgba(243, 243, 241, 0.72)'
-  ctx.font = `400 18px 'Geist Mono', monospace`
-  ctx.textAlign = 'right'
-  ctx.fillText(project.date ? project.date.toUpperCase() : 'FULL STACK', x + size - 32, y + 54)
-
-  ctx.textAlign = 'left'
-  ctx.fillStyle = '#F3F3F1'
-  ctx.font = `500 24px 'Geist', sans-serif`
-  const words = project.title.split(' ')
-  let line = ''
-  let ly = y + size - 82
-  for (const w of words) {
-    const test = line ? `${line} ${w}` : w
-    if (ctx.measureText(test).width > size - 64) {
-      ctx.fillText(line, x + 32, ly)
-      line = w
-      ly += 28
-    } else {
-      line = test
-    }
-  }
-  if (line) ctx.fillText(line, x + 32, ly)
-
-  ctx.fillStyle = 'rgba(243, 243, 241, 0.6)'
-  ctx.font = `400 16px 'Geist Mono', monospace`
-  ctx.fillText(project.technologies.slice(0, 3).join(' · ').toUpperCase(), x + 32, y + size - 30)
-
-  // Sheen + subtle film grain matching Gobo
-  const sheen = ctx.createLinearGradient(x, y, x + size, y + size)
-  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.1)')
-  sheen.addColorStop(0.55, 'rgba(255, 255, 255, 0)')
-  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.18)')
-  ctx.fillStyle = sheen
-  ctx.fillRect(x, y, size, size)
-
-  try {
-    const imgData = ctx.getImageData(x, y, size, size)
-    const d = imgData.data
-    for (let i = 0; i < d.length; i += 4) {
-      const n = (Math.random() - 0.5) * 14
-      d[i] += n
-      d[i + 1] += n
-      d[i + 2] += n
-    }
-    ctx.putImageData(imgData, x, y)
-  } catch {
-    // ignore
-  }
+  ctx.font = `600 32px 'Geist', sans-serif`
+  ctx.fillText(card.title, x + 32, y + 440)
 }
 
 interface WorkStripProps {
-  projects: ProjectEntry[]
+  cards: ResumeCategoryCard[]
   label?: string
   openLabel?: string
   drift?: number
   bendEdges?: boolean
   motion?: boolean
-  onSelectProject: (project: ProjectEntry) => void
+  onSelectCard: (card: ResumeCategoryCard) => void
 }
 
 export const WorkStrip: React.FC<WorkStripProps> = ({
-  projects,
-  label = 'Selected work',
+  cards,
+  label = 'Selected resume',
   openLabel = 'Open',
   drift = 30,
   bendEdges = true,
   motion = true,
-  onSelectProject,
+  onSelectCard,
 }) => {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -364,7 +252,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
     const isTouch =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(hover: none) and (pointer: coarse)').matches
-    const count = Math.max(1, projects.length)
+    const count = Math.max(1, cards.length)
 
     const activeEl = activeTitleRef.current!
     const labelEl = labelRef.current!
@@ -398,7 +286,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
     const drawAtlasLabels = () => {
       lastLabPx = calcLabelPx()
       atlasCtx.textBaseline = 'alphabetic'
-      projects.forEach((p, idx) => {
+      cards.forEach((c, idx) => {
         const ax = (idx % atlasCols) * 512
         const ay = Math.floor(idx / atlasCols) * 576
         atlasCtx.clearRect(ax, ay, 512, 64)
@@ -406,7 +294,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         if ('letterSpacing' in atlasCtx) {
           ;(atlasCtx as unknown as { letterSpacing: string }).letterSpacing = '0.6px'
         }
-        const ind = p.category.toUpperCase()
+        const ind = c.category.toUpperCase()
         atlasCtx.textAlign = 'right'
         atlasCtx.fillStyle = 'rgba(255, 255, 255, 0.62)'
         atlasCtx.fillText(ind, ax + 512 - 2, ay + 46)
@@ -414,7 +302,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         const indW = atlasCtx.measureText(ind).width + 24
         atlasCtx.textAlign = 'left'
         atlasCtx.fillStyle = '#fff'
-        let title = `${p.number} ${p.title}`.toUpperCase()
+        let title = `${c.title}`.toUpperCase()
         while (atlasCtx.measureText(title).width > 510 - indW && title.length > 6) {
           title = title.slice(0, -2) + '…'
         }
@@ -422,13 +310,46 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       })
     }
 
-    const drawAtlasTiles = () => {
-      projects.forEach((p, idx) => {
-        const ax = (idx % atlasCols) * 512
-        const ay = Math.floor(idx / atlasCols) * 576 + 64
-        drawProjectTileToAtlas(atlasCtx, p, ax, ay)
-      })
-    }
+    const loadAtlasImages = () =>
+      Promise.all(
+        cards.map(
+          (card, idx) =>
+            new Promise<void>((resolve) => {
+              const ax = (idx % atlasCols) * 512
+              const ay = Math.floor(idx / atlasCols) * 576 + 64
+              drawFallbackTile(atlasCtx, card, ax, ay)
+              if (!card.image) return resolve()
+              const img = new Image()
+              img.crossOrigin = 'anonymous'
+              img.onload = () => {
+                const scale = Math.max(512 / img.naturalWidth, 512 / img.naturalHeight)
+                const dw = img.naturalWidth * scale
+                const dh = img.naturalHeight * scale
+                atlasCtx.drawImage(img, ax + (512 - dw) / 2, ay + (512 - dh) / 2, dw, dh)
+                const sheen = atlasCtx.createLinearGradient(ax, ay, ax + 512, ay + 512)
+                sheen.addColorStop(0, 'rgba(255,255,255,0.10)')
+                sheen.addColorStop(0.55, 'rgba(255,255,255,0)')
+                sheen.addColorStop(1, 'rgba(0,0,0,0.16)')
+                atlasCtx.fillStyle = sheen
+                atlasCtx.fillRect(ax, ay, 512, 512)
+                try {
+                  const data = atlasCtx.getImageData(ax, ay, 512, 512)
+                  const px = data.data
+                  for (let i = 0; i < px.length; i += 4) {
+                    const n = (Math.random() - 0.5) * 14
+                    px[i] += n
+                    px[i + 1] += n
+                    px[i + 2] += n
+                  }
+                  atlasCtx.putImageData(data, ax, ay)
+                } catch {}
+                resolve()
+              }
+              img.onerror = () => resolve()
+              img.src = card.image
+            })
+        )
+      )
 
     let gl: WebGLRenderingContext | null = null
     let tex: WebGLTexture | null = null
@@ -695,11 +616,10 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       const key = idx === null ? 'none' : String(wrapIndex(idx))
       if (key !== lastTitleKey) {
         lastTitleKey = key
-        setActiveTitle(idx === null ? '' : abbreviateStripTitle(projects[Number(key)]?.title || ''))
+        setActiveTitle(idx === null ? '' : abbreviateStripTitle(cards[Number(key)]?.title || ''))
       }
     }
 
-    // 11x11 pixel dissolve for the "Open" cursor pill
     let pillOrder: number[] = []
     let pillPhase = 0
     let pillDrawn = false
@@ -736,7 +656,6 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       pillDrawn = true
     }
 
-    // Input listeners
     if (vHitRef.current) {
       let vDrag = false
       const seekY = (cy: number) => {
@@ -839,8 +758,8 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         const rect = wrap.getBoundingClientRect()
         const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top, 1)
         if (hit !== null) {
-          const proj = projects[wrapIndex(hit)]
-          if (proj) onSelectProject(proj)
+          const card = cards[wrapIndex(hit)]
+          if (card) onSelectCard(card)
         }
       }
     }
@@ -850,7 +769,6 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       ptr = null
     })
 
-    // Couple horizontal trackpad/wheel gestures and vertical scroll softly to the curved strip
     let lastScrollY = window.scrollY
     on(
       window,
@@ -932,7 +850,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         updateTitleForIndex(hoverIdx)
       }
 
-      const targetTint = hoverIdx === null ? null : projects[wrapIndex(hoverIdx)]?.tintRgb
+      const targetTint = hoverIdx === null ? null : cards[wrapIndex(hoverIdx)]?.tintRgb
       tintAmt += ((targetTint ? 1 : 0) - tintAmt) * 0.04 * f
       if (targetTint) {
         for (let i = 0; i < 3; i++) tint[i] += (targetTint[i] - tint[i]) * 0.08 * f
@@ -1020,8 +938,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
     }
 
     resize()
-    drawAtlasTiles()
-    document.fonts?.ready.then(() => {
+    Promise.all([document.fonts?.ready ?? Promise.resolve(), loadAtlasImages()]).then(() => {
       if (stopped) return
       drawAtlasLabels()
       uploadAtlas()
@@ -1030,13 +947,6 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       startT = performance.now() + (reduced ? -99e3 : 350)
       resize()
     })
-
-    // Fallback immediate start in case fonts already loaded
-    drawAtlasLabels()
-    uploadAtlas()
-    atlasReady = true
-    ready = true
-    startT = performance.now() + (reduced ? -99e3 : 350)
 
     raf = requestAnimationFrame(loop)
 
@@ -1055,7 +965,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       stripState.geo = null
       stripState.seek = null
     }
-  }, [projects, drift, bendEdges, motion, onSelectProject])
+  }, [cards, drift, bendEdges, motion, onSelectCard])
 
   return (
     <div
@@ -1072,7 +982,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       <canvas
         ref={canvasRef}
         tabIndex={0}
-        aria-label="Selected projects. Drag or click to explore."
+        aria-label="Resume category cards. Drag or click to explore."
         style={{
           position: 'absolute',
           inset: 0,
@@ -1088,19 +998,20 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: '32%',
+            top: '30%',
             left: 24,
             right: 24,
             display: 'flex',
             gap: 14,
             justifyContent: 'center',
+            overflowX: 'auto',
           }}
         >
-          {projects.map((p) => (
+          {cards.slice(0, 5).map((c) => (
             <button
-              key={p.number}
+              key={c.id}
               type="button"
-              onClick={() => onSelectProject(p)}
+              onClick={() => onSelectCard(c)}
               style={{
                 width: 220,
                 height: 220,
@@ -1108,13 +1019,17 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
                 background: '#17161c',
                 border: '1px solid rgba(255,255,255,0.14)',
                 color: '#f3f3f1',
-                padding: 16,
-                textAlign: 'left',
+                padding: 0,
+                overflow: 'hidden',
+                flex: 'none',
                 cursor: 'pointer',
               }}
             >
-              <div className="gobo-kicker-type">{p.number}</div>
-              <div style={{ marginTop: 8, fontSize: 18 }}>{p.title}</div>
+              <img
+                src={c.image}
+                alt={c.title}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              />
             </button>
           ))}
         </div>
@@ -1138,7 +1053,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
           animation: 'goboFadeUp 0.9s cubic-bezier(0.22, 0.31, 0, 1) 1.1s both',
         }}
       >
-        {label} ({String(projects.length).padStart(2, '0')})
+        {label} ({String(cards.length).padStart(2, '0')})
       </p>
 
       <div
@@ -1162,7 +1077,6 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         }}
       />
 
-      {/* Mobile vertical scrub bar */}
       <div
         ref={vTrackRef}
         aria-hidden="true"
@@ -1203,7 +1117,6 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         />
       </div>
 
-      {/* Custom pixelating "OPEN" cursor pill */}
       <div
         ref={pillRef}
         aria-hidden="true"
@@ -1293,14 +1206,16 @@ export const StripProgress: React.FC = () => {
       ref={wrapRef}
       role="slider"
       tabIndex={0}
-      aria-label="Scroll the projects strip"
+      aria-label="Scroll resume category strip"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault()
-          stripState.seek?.(Math.max(0, Math.min(0.9999, posRef.current + (e.key === 'ArrowRight' ? 0.05 : -0.05))))
+          stripState.seek?.(
+            Math.max(0, Math.min(0.9999, posRef.current + (e.key === 'ArrowRight' ? 0.05 : -0.05)))
+          )
           stripState.seek?.(null)
         }
       }}

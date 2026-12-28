@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#00a899"/>
+      <stop offset="55%" stop-color="#123b38"/>
+      <stop offset="100%" stop-color="#0b0a0f"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+    <line x1="256" y1="64" x2="256" y2="960"/>
+    <line x1="512" y1="64" x2="512" y2="960"/>
+    <line x1="768" y1="64" x2="768" y2="960"/>
+    <line x1="64" y1="256" x2="960" y2="256"/>
+    <line x1="64" y1="512" x2="960" y2="512"/>
+    <line x1="64" y1="768" x2="960" y2="768"/>
+  </g>
+  
+        <rect x="332" y="340" width="96" height="300" rx="6" fill="none" stroke="#f3f3f1" stroke-width="2.5" opacity="0.6"/>
+        <rect x="464" y="290" width="96" height="350" rx="6" fill="none" stroke="#7ce6db" stroke-width="2.5" opacity="0.9"/>
+        <rect x="596" y="390" width="96" height="250" rx="6" fill="none" stroke="#f3f3f1" stroke-width="2.5" opacity="0.6"/>
+  <text x="64" y="108" fill="#f3f3f1" font-family="ui-monospace, Menlo, monospace" font-size="38" font-weight="500" letter-spacing="2">02</text>
+  <text x="960" y="108" text-anchor="end" fill="#7ce6db" font-family="ui-monospace, Menlo, monospace" font-size="28" letter-spacing="2">KL UNIVERSITY · MPC</text>
+  <text x="64" y="900" fill="#f3f3f1" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-2">EDUCATION</text>
+  <text x="64" y="952" fill="#f3f3f1" fill-opacity="0.65" font-family="ui-monospace, Menlo, monospace" font-size="24" letter-spacing="2">PLACEHOLDER — REPLACE IN PUBLIC/PLACEHOLDERS/02-EDUCATION.SVG</text>
+  <rect width="1024" height="1024" fill="url(#sheen)"/>
+</svg>

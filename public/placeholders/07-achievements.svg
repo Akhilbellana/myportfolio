@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#6942b8"/>
+      <stop offset="55%" stop-color="#2b1d5e"/>
+      <stop offset="100%" stop-color="#0b0a0f"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+    <line x1="256" y1="64" x2="256" y2="960"/>
+    <line x1="512" y1="64" x2="512" y2="960"/>
+    <line x1="768" y1="64" x2="768" y2="960"/>
+    <line x1="64" y1="256" x2="960" y2="256"/>
+    <line x1="64" y1="512" x2="960" y2="512"/>
+    <line x1="64" y1="768" x2="960" y2="768"/>
+  </g>
+  
+        <polygon points="512,275 725,490 512,705 299,490" fill="none" stroke="#dfd4fb" stroke-width="2.5" opacity="0.88"/>
+        <polygon points="512,355 645,490 512,625 379,490" fill="none" stroke="#f3f3f1" stroke-width="2" opacity="0.5"/>
+  <text x="64" y="108" fill="#f3f3f1" font-family="ui-monospace, Menlo, monospace" font-size="38" font-weight="500" letter-spacing="2">07</text>
+  <text x="960" y="108" text-anchor="end" fill="#dfd4fb" font-family="ui-monospace, Menlo, monospace" font-size="28" letter-spacing="2">SIH · EMBEDDED LAB</text>
+  <text x="64" y="900" fill="#f3f3f1" font-family="Inter, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-2">ACHIEVEMENTS</text>
+  <text x="64" y="952" fill="#f3f3f1" fill-opacity="0.65" font-family="ui-monospace, Menlo, monospace" font-size="24" letter-spacing="2">PLACEHOLDER — REPLACE IN PUBLIC/PLACEHOLDERS/07-ACHIEVEMENTS.SVG</text>
+  <rect width="1024" height="1024" fill="url(#sheen)"/>
+</svg>

@@ -2,7 +2,6 @@ export interface NavItem {
   label: string
   href: string
   external?: boolean
-  count?: string
   targetId?: string
 }
 
@@ -23,7 +22,6 @@ export interface ProjectEntry {
   category: string
   bullets: string[]
   tintRgb: [number, number, number]
-  accentHex: string
   architectureTag: string
 }
 
@@ -42,8 +40,135 @@ export interface AchievementEntry {
   tag: string
 }
 
+export interface ResumeCategoryCard {
+  number: string
+  id:
+    | 'about-me'
+    | 'education'
+    | 'projects'
+    | 'skills'
+    | 'coursework'
+    | 'certifications'
+    | 'achievements'
+    | 'coding-profiles'
+  title: string
+  category: string
+  yearOrMeta: string
+  image: string
+  tintRgb: [number, number, number]
+  panelIndex: number
+  summary: string
+}
+
+/**
+ * Centralized placeholder image paths — replace any path below with your own image
+ * inside `public/placeholders/` or a custom URL while keeping 1:1 square proportions.
+ */
+export const CARD_IMAGE_ASSETS = {
+  aboutMe: '/placeholders/01-about-me.svg',
+  education: '/placeholders/02-education.svg',
+  projects: '/placeholders/03-projects.svg',
+  skills: '/placeholders/04-skills.svg',
+  coursework: '/placeholders/05-coursework.svg',
+  certifications: '/placeholders/06-certifications.svg',
+  achievements: '/placeholders/07-achievements.svg',
+  codingProfiles: '/placeholders/08-coding-profiles.svg',
+} as const
+
+export const RESUME_CATEGORY_CARDS: ResumeCategoryCard[] = [
+  {
+    number: '01',
+    id: 'about-me',
+    title: 'About Me',
+    category: 'Summary',
+    yearOrMeta: '2026',
+    image: CARD_IMAGE_ASSETS.aboutMe,
+    tintRgb: [0.16, 0.36, 0.67],
+    panelIndex: 0,
+    summary: 'Computer Science undergraduate focused on scalable systems in C, Java, Python, React, and Spring Boot.',
+  },
+  {
+    number: '02',
+    id: 'education',
+    title: 'Education',
+    category: 'Academics',
+    yearOrMeta: '2022–Present',
+    image: CARD_IMAGE_ASSETS.education,
+    tintRgb: [0.0, 0.66, 0.6],
+    panelIndex: 1,
+    summary: 'B.Tech CSE at K L University (CGPA 9.30) and Intermediate MPC at Tirumala Junior College (97%).',
+  },
+  {
+    number: '03',
+    id: 'projects',
+    title: 'Projects',
+    category: 'Full Stack',
+    yearOrMeta: '2025',
+    image: CARD_IMAGE_ASSETS.projects,
+    tintRgb: [0.77, 0.22, 0.11],
+    panelIndex: 2,
+    summary: 'Peer Grading Review System, Multi-Property Hotel Booking System, and Student Work-Study Management System.',
+  },
+  {
+    number: '04',
+    id: 'skills',
+    title: 'Technical Skills',
+    category: 'Engineering',
+    yearOrMeta: 'Core Stack',
+    image: CARD_IMAGE_ASSETS.skills,
+    tintRgb: [0.94, 0.63, 0.24],
+    panelIndex: 3,
+    summary: 'Languages, React, Node.js, Spring Boot, Hibernate, PostgreSQL, MySQL, MongoDB, AWS, and Developer Tools.',
+  },
+  {
+    number: '05',
+    id: 'coursework',
+    title: 'Coursework',
+    category: 'Core CS',
+    yearOrMeta: 'Foundations',
+    image: CARD_IMAGE_ASSETS.coursework,
+    tintRgb: [0.15, 0.77, 0.52],
+    panelIndex: 4,
+    summary: 'OOP, Operating Systems, Data Structures and Algorithms, DBMS, and Autonomous & Embedded Systems.',
+  },
+  {
+    number: '06',
+    id: 'certifications',
+    title: 'Certifications',
+    category: 'Verified',
+    yearOrMeta: 'AWS · GitHub',
+    image: CARD_IMAGE_ASSETS.certifications,
+    tintRgb: [0.82, 0.23, 0.38],
+    panelIndex: 5,
+    summary: 'AWS Certified Cloud Practitioner (CLF-C02) and GitHub Copilot (GH-300).',
+  },
+  {
+    number: '07',
+    id: 'achievements',
+    title: 'Leadership & Achievements',
+    category: 'Honors',
+    yearOrMeta: '2025–2026',
+    image: CARD_IMAGE_ASSETS.achievements,
+    tintRgb: [0.41, 0.26, 0.72],
+    panelIndex: 6,
+    summary: 'Smart India Hackathon 2025 & 2026 Internal Round Finalist and interdisciplinary Autonomous Systems work.',
+  },
+  {
+    number: '08',
+    id: 'coding-profiles',
+    title: 'Coding Profiles',
+    category: 'Problem Solving',
+    yearOrMeta: 'kl2400030433',
+    image: CARD_IMAGE_ASSETS.codingProfiles,
+    tintRgb: [0.29, 0.33, 0.41],
+    panelIndex: 7,
+    summary: 'Competitive programming and algorithmic problem-solving profiles on LeetCode and CodeChef.',
+  },
+]
+
 export const PORTFOLIO_DATA = {
-  brand: 'AKHIL.',
+  brand: 'AKHIL',
+  footerBrand: 'AKHIL.',
   fullName: 'Bellana Akhil',
   roleLine: 'Computer Science Undergraduate | Software Developer',
   location: 'Guntur, Andhra Pradesh, India',
@@ -91,7 +216,7 @@ export const PORTFOLIO_DATA = {
   education: [
     {
       institution: 'K L University',
-      degree: 'Bachelor of Technology in Computer Science and Engineering',
+      degree: 'B.Tech — Computer Science and Engineering',
       metricLabel: 'CGPA',
       metricValue: '9.30',
       location: 'Guntur, Andhra Pradesh',
@@ -99,7 +224,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       institution: 'Tirumala Junior College',
-      degree: 'Intermediate (MPC)',
+      degree: 'Intermediate — MPC',
       metricLabel: 'Percentage',
       metricValue: '97%',
       location: 'Tagarapuvalasa, Visakhapatnam, Andhra Pradesh',
@@ -115,10 +240,9 @@ export const PORTFOLIO_DATA = {
       category: 'React.js',
       bullets: [
         'Developed a web application for students to submit peer reviews, ratings, and project feedback.',
-        'Implemented an interactive interface to streamline peer evaluation and make feedback easier to review.',
+        'Implemented an interactive interface to streamline peer evaluation and feedback review.',
       ],
-      tintRgb: [0.16, 0.23, 1.0],
-      accentHex: '#293bff',
+      tintRgb: [0.77, 0.22, 0.11],
       architectureTag: 'SPA · PEER EVALUATION',
     },
     {
@@ -128,78 +252,69 @@ export const PORTFOLIO_DATA = {
       technologies: ['Java', 'Spring Boot', 'Microservices', 'PostgreSQL', 'JWT'],
       category: 'Spring Boot',
       bullets: [
-        'Built a Spring Boot microservices platform using PostgreSQL and JWT for room availability, reservations, cancellations, and secure authentication.',
-        'Designed independent services to manage hotel operations and coordinate reservation workflows.',
+        'Developed a Spring Boot microservices-based hotel booking platform with room availability, reservations, cancellations, and secure authentication.',
+        'Independent services manage hotel operations and reservation workflows.',
       ],
       tintRgb: [0.0, 0.66, 0.6],
-      accentHex: '#00a899',
       architectureTag: 'MICROSERVICES · JWT',
     },
     {
       number: '03',
       title: 'Student Work-Study Management System',
-      technologies: ['React.js', 'Node.js', 'Express.js', 'MongoDB'],
+      technologies: ['React', 'Node.js', 'Express.js', 'MongoDB'],
       category: 'MERN Stack',
       bullets: [
-        'Built a React and Node.js application using Express.js and MongoDB to manage campus jobs, student applications, and administrative workflows.',
-        'Implemented authentication and application tracking to simplify coordination between students and administrators.',
+        'Developed a system to manage campus jobs, student applications, and administrative workflows, including authentication and application tracking.',
       ],
-      tintRgb: [0.9, 0.36, 0.1],
-      accentHex: '#e65c1a',
+      tintRgb: [0.94, 0.63, 0.24],
       architectureTag: 'FULL STACK · EXPRESS',
     },
   ] satisfies ProjectEntry[],
   skills: [
     {
-      category: 'Languages',
-      items: ['C', 'Java', 'Python', 'JavaScript', 'HTML/CSS'],
+      category: 'Programming Languages',
+      items: ['C', 'Java', 'Python', 'JavaScript', 'HTML', 'CSS'],
     },
     {
-      category: 'Web Development',
+      category: 'Web Technologies',
       items: ['React.js', 'Node.js', 'Spring Framework', 'Spring Boot', 'Hibernate'],
     },
     {
       category: 'Databases',
-      items: ['SQL (PostgreSQL, MySQL)', 'MongoDB'],
+      items: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQL'],
     },
     {
-      category: 'Cloud Technologies',
-      items: ['Amazon Web Services (AWS)'],
+      category: 'Cloud',
+      items: ['AWS'],
     },
     {
-      category: 'Developer Tools',
+      category: 'Tools',
       items: ['Git', 'GitHub', 'Eclipse', 'VS Code'],
     },
-    {
-      category: 'Coursework',
-      items: [
-        'Object-Oriented Programming',
-        'Operating Systems',
-        'Data Structures and Algorithms',
-        'Database Management Systems',
-        'Autonomous Systems & Embedded Systems',
-      ],
-    },
-    {
-      category: 'Soft Skills',
-      items: ['Problem Solving', 'Analytical Thinking', 'Teamwork', 'Leadership', 'Communication'],
-    },
   ] satisfies SkillGroup[],
+  coursework: [
+    'Object-Oriented Programming',
+    'Operating Systems',
+    'Data Structures and Algorithms',
+    'Database Management Systems',
+    'Autonomous Systems & Embedded Systems',
+  ],
   certifications: [
     { title: 'AWS Certified Cloud Practitioner (CLF-C02)' },
     { title: 'GitHub Copilot (GH-300)' },
   ] satisfies CertificationEntry[],
   achievements: [
     {
-      title: 'Smart India Hackathon (SIH) 2025 & 2026 – Internal Round Finalist',
-      description: 'Selected among the top 50 teams at the university level in both 2025 and 2026.',
+      title: 'Smart India Hackathon — 2025 & 2026',
+      description:
+        'Selected as an Internal Round Finalist in both years, among the top 50 teams at the university level.',
       tag: '2025 & 2026 · TOP 50',
     },
     {
       title: 'Autonomous Systems, Embedded Intelligence & Real-Time Networks',
       description:
-        'Collaborated on interdisciplinary learning activities involving autonomous navigation, edge intelligence, secure real-time networks, and embedded control systems.',
-      tag: 'INTERDISCIPLINARY RESEARCH',
+        'Collaborated on interdisciplinary learning involving autonomous navigation, edge intelligence, secure real-time networks, and embedded control systems.',
+      tag: 'INTERDISCIPLINARY LEARNING',
     },
   ] satisfies AchievementEntry[],
   contact: {
@@ -210,4 +325,3 @@ export const PORTFOLIO_DATA = {
     location: 'Guntur, Andhra Pradesh, India',
   },
 }
-
