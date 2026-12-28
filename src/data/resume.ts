@@ -65,7 +65,7 @@ export interface ResumeCategoryCard {
  * inside `public/placeholders/` or a custom URL while keeping 1:1 square proportions.
  */
 export const CARD_IMAGE_ASSETS = {
-  aboutMe: '/placeholders/01-about-me.svg',
+  aboutMe: '/images/card-about-me.webp',
   education: '/placeholders/02-education.svg',
   projects: '/placeholders/03-projects.svg',
   skills: '/placeholders/04-skills.svg',
