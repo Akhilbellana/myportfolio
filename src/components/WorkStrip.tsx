@@ -214,7 +214,12 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
   const vHitRef = useRef<HTMLSpanElement>(null)
   const pillRef = useRef<HTMLDivElement>(null)
   const pillCanvasRef = useRef<HTMLCanvasElement>(null)
+  const onSelectCardRef = useRef(onSelectCard)
   const [fallback, setFallback] = useState(false)
+
+  useEffect(() => {
+    onSelectCardRef.current = onSelectCard
+  }, [onSelectCard])
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -255,7 +260,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
     const count = Math.max(1, cards.length)
 
     const activeEl = activeTitleRef.current!
-    const labelEl = labelRef.current!
+    const labelEl = labelRef.current
     const vTrackEl = vTrackRef.current!
     const vTickEl = vTickRef.current!
     const pillEl = pillRef.current!
@@ -353,6 +358,10 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
 
     let gl: WebGLRenderingContext | null = null
     let tex: WebGLTexture | null = null
+    let vs: WebGLShader | null = null
+    let fs: WebGLShader | null = null
+    let prog: WebGLProgram | null = null
+    let buf: WebGLBuffer | null = null
     const uniforms: Record<string, WebGLUniformLocation | null> = {}
 
     const initGL = () => {
@@ -365,21 +374,25 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       } catch {
         gl = null
       }
-      if (!gl) return false
+      if (!gl || gl.isContextLost()) return false
 
       const compile = (type: number, src: string) => {
         const sh = gl!.createShader(type)
         if (!sh) return null
         gl!.shaderSource(sh, src)
         gl!.compileShader(sh)
-        return gl!.getShaderParameter(sh, gl!.COMPILE_STATUS) ? sh : null
+        if (!gl!.getShaderParameter(sh, gl!.COMPILE_STATUS)) {
+          gl!.deleteShader(sh)
+          return null
+        }
+        return sh
       }
 
-      const vs = compile(gl.VERTEX_SHADER, VERT_SHADER)
-      const fs = compile(gl.FRAGMENT_SHADER, FRAG_SHADER)
+      vs = compile(gl.VERTEX_SHADER, VERT_SHADER)
+      fs = compile(gl.FRAGMENT_SHADER, FRAG_SHADER)
       if (!vs || !fs) return false
 
-      const prog = gl.createProgram()
+      prog = gl.createProgram()
       if (!prog) return false
       gl.attachShader(prog, vs)
       gl.attachShader(prog, fs)
@@ -387,7 +400,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false
       gl.useProgram(prog)
 
-      const buf = gl.createBuffer()
+      buf = gl.createBuffer()
       gl.bindBuffer(gl.ARRAY_BUFFER, buf)
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
       const loc = gl.getAttribLocation(prog, 'aPos')
@@ -395,7 +408,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
       UNIFORM_NAMES.forEach((u) => {
-        uniforms[u] = gl!.getUniformLocation(prog, u)
+        uniforms[u] = gl!.getUniformLocation(prog!, u)
       })
 
       tex = gl.createTexture()
@@ -419,7 +432,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
     }
 
     const uploadAtlas = () => {
-      if (!gl || !tex) return
+      if (!gl || gl.isContextLost() || !tex) return
       gl.bindTexture(gl.TEXTURE_2D, tex)
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas)
@@ -449,8 +462,10 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         const introBox = getLayerBounds('[data-gobo-layer="Intro"]')
         const topBound = logoBox ? logoBox.bottom : 62
         const botBound = introBox ? introBox.top : H - 230
-        labelEl.style.top = `${topBound + 12}px`
-        labelEl.style.left = `${pad}px`
+        if (labelEl) {
+          labelEl.style.top = `${topBound + 12}px`
+          labelEl.style.left = `${pad}px`
+        }
         S = Math.round(Math.max(150, Math.min(W * 0.62, 340, (botBound - topBound) * 0.5)))
         labH = (S * 64) / 512
         A0 = Math.round((topBound + botBound) / 2)
@@ -477,8 +492,10 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         S = g.S
         CY = g.CY
         labH = (S * 64) / 512
-        labelEl.style.top = `${CY - S / 2 - labH - 24}px`
-        labelEl.style.left = `${pad}px`
+        if (labelEl) {
+          labelEl.style.top = `${CY - S / 2 - labH - 24}px`
+          labelEl.style.left = `${pad}px`
+        }
         A0 = W / 2
         C0 = CY
         lo = 0
@@ -759,7 +776,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top, 1)
         if (hit !== null) {
           const card = cards[wrapIndex(hit)]
-          if (card) onSelectCard(card)
+          if (card) onSelectCardRef.current(card)
         }
       }
     }
@@ -882,7 +899,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         pillEl.style.transform = `translate(${pillX.toFixed(1)}px, ${pillY.toFixed(1)}px) translate(-50%, -50%)`
       }
 
-      if (gl) {
+      if (gl && !gl.isContextLost()) {
         gl.viewport(0, 0, canvas.width, canvas.height)
         gl.uniform2f(uniforms.uRes, W, H)
         gl.uniform1f(uniforms.uDpr, dpr)
@@ -933,8 +950,28 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       raf = requestAnimationFrame(loop)
     }
 
+    const handleContextLost = (ev: Event) => {
+      ev.preventDefault()
+      setFallback(true)
+    }
+    const handleContextRestored = () => {
+      if (stopped) return
+      if (initGL()) {
+        setFallback(false)
+        if (atlasReady) {
+          drawAtlasLabels()
+          uploadAtlas()
+        }
+        resize()
+      }
+    }
+    on(canvas, 'webglcontextlost', handleContextLost)
+    on(canvas, 'webglcontextrestored', handleContextRestored)
+
     if (!initGL()) {
       setFallback(true)
+    } else {
+      setFallback(false)
     }
 
     resize()
@@ -959,13 +996,26 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
       window.clearInterval(titleTimer)
       ro.disconnect()
       cleanups.forEach((fn) => fn())
-      try {
-        gl?.getExtension('WEBGL_lose_context')?.loseContext()
-      } catch {}
+      canvas.style.cursor = ''
+      // Release GPU objects without calling WEBGL_lose_context.loseContext(),
+      // which would permanently invalidate this canvas under React StrictMode remounts.
+      if (gl && !gl.isContextLost()) {
+        if (tex) gl.deleteTexture(tex)
+        if (buf) gl.deleteBuffer(buf)
+        if (vs) gl.deleteShader(vs)
+        if (fs) gl.deleteShader(fs)
+        if (prog) gl.deleteProgram(prog)
+      }
+      gl = null
+      tex = null
+      buf = null
+      vs = null
+      fs = null
+      prog = null
       stripState.geo = null
       stripState.seek = null
     }
-  }, [cards, drift, bendEdges, motion, onSelectCard])
+  }, [cards, drift, bendEdges, motion])
 
   return (
     <div
@@ -988,7 +1038,7 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
           inset: 0,
           width: '100%',
           height: '100%',
-          display: 'block',
+          display: fallback ? 'none' : 'block',
           outline: 'none',
           touchAction: 'pan-y',
         }}
@@ -1003,11 +1053,12 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
             right: 24,
             display: 'flex',
             gap: 14,
-            justifyContent: 'center',
+            justifyContent: 'flex-start',
             overflowX: 'auto',
+            paddingBottom: 8,
           }}
         >
-          {cards.slice(0, 5).map((c) => (
+          {cards.map((c) => (
             <button
               key={c.id}
               type="button"
@@ -1035,26 +1086,28 @@ export const WorkStrip: React.FC<WorkStripProps> = ({
         </div>
       )}
 
-      <p
-        ref={labelRef}
-        data-gobo-anim=""
-        style={{
-          fontFamily: 'var(--font-geist-mono)',
-          textTransform: 'uppercase',
-          margin: 0,
-          position: 'absolute',
-          left: 24,
-          top: 0,
-          fontSize: 11,
-          letterSpacing: '0.03em',
-          lineHeight: 1.15,
-          color: '#8E8D94',
-          zIndex: 4,
-          animation: 'goboFadeUp 0.9s cubic-bezier(0.22, 0.31, 0, 1) 1.1s both',
-        }}
-      >
-        {label} ({String(cards.length).padStart(2, '0')})
-      </p>
+      {label ? (
+        <p
+          ref={labelRef}
+          data-gobo-anim=""
+          style={{
+            fontFamily: 'var(--font-geist-mono)',
+            textTransform: 'uppercase',
+            margin: 0,
+            position: 'absolute',
+            left: 24,
+            top: 0,
+            fontSize: 11,
+            letterSpacing: '0.03em',
+            lineHeight: 1.15,
+            color: '#8E8D94',
+            zIndex: 4,
+            animation: 'goboFadeUp 0.9s cubic-bezier(0.22, 0.31, 0, 1) 1.1s both',
+          }}
+        >
+          {label} ({String(cards.length).padStart(2, '0')})
+        </p>
+      ) : null}
 
       <div
         ref={activeTitleRef}

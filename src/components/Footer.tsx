@@ -89,7 +89,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
             viewport={{ once: true, amount: 0.05 }}
             transition={{ duration: 0.85, ease: GOBO_EASE }}
             style={{
-              flex: '1 0 0',
+              flex: '0.85 0 0',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'flex-start',
@@ -132,9 +132,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
             viewport={{ once: true, amount: 0.05 }}
             transition={{ delay: 0.08, duration: 0.85, ease: GOBO_EASE }}
             style={{
-              flex: '1 0 0',
+              flex: '1.15 0 0',
               display: 'grid',
-              gridTemplateColumns: 'repeat(4, minmax(50px, 1fr))',
+              gridTemplateColumns: 'minmax(225px, 1.75fr) repeat(3, minmax(70px, 1fr))',
               gap: 24,
             }}
             className="max-[1199px]:!flex-none max-[1199px]:w-full max-[809px]:!grid-cols-2 max-[809px]:!gap-x-4 max-[809px]:!gap-y-10"
@@ -147,7 +147,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
               <a
                 href={`mailto:${PORTFOLIO_DATA.contact.email}`}
                 className="gobo-mono-link"
-                style={{ textDecoration: 'none', wordBreak: 'break-all' }}
+                style={{ textDecoration: 'none', overflowWrap: 'anywhere' }}
               >
                 {PORTFOLIO_DATA.contact.email}
               </a>
@@ -192,6 +192,24 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection }) => {
                 style={{ textDecoration: 'none' }}
               >
                 CodeChef
+              </a>
+              <a
+                href={PORTFOLIO_DATA.profiles.github.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="gobo-mono-link"
+                style={{ textDecoration: 'none' }}
+              >
+                GitHub
+              </a>
+              <a
+                href={PORTFOLIO_DATA.profiles.linkedin.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="gobo-mono-link"
+                style={{ textDecoration: 'none' }}
+              >
+                LinkedIn
               </a>
             </div>
 

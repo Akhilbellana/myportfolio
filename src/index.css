@@ -102,11 +102,20 @@ div[id] {
 
 .gobo-hero-h1 {
   font-family: var(--font-geist);
-  font-size: clamp(20px, 1.75vw, 25px);
+  font-size: clamp(36px, 3.35vw, 48px);
   font-weight: 400;
-  letter-spacing: -0.045em;
-  line-height: 1.06em;
+  letter-spacing: -0.05em;
+  line-height: 0.98em;
   color: var(--gobo-ink);
+}
+
+.gobo-hero-sub {
+  font-family: var(--font-geist);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.42em;
+  color: var(--gobo-muted);
 }
 
 .gobo-page-h1 {
@@ -236,7 +245,12 @@ div[id] {
     font-size: 84px;
   }
   .gobo-hero-h1 {
-    font-size: clamp(19px, 2.3vw, 24px);
+    font-size: clamp(28px, 3.2vw, 38px);
+    line-height: 1em;
+  }
+  .gobo-hero-sub {
+    font-size: 12.5px;
+    line-height: 1.38em;
   }
   .gobo-page-h1 {
     font-size: 64px;
@@ -267,11 +281,16 @@ div[id] {
 /* Mobile breakpoint: <= 809.98px */
 @media (max-width: 809.98px) {
   .gobo-logo-type {
-    font-size: clamp(34px, 9.5vw, 44px);
+    font-size: clamp(42px, 12vw, 56px);
   }
   .gobo-hero-h1 {
-    font-size: clamp(16px, 4.1vw, 20px);
-    line-height: 1.14em;
+    font-size: clamp(26px, 7.2vw, 30px);
+    letter-spacing: -0.045em;
+    line-height: 1em;
+  }
+  .gobo-hero-sub {
+    font-size: 13px;
+    line-height: 1.42em;
   }
   .gobo-page-h1 {
     font-size: 44px;

@@ -69,7 +69,6 @@ export const ContactSection: React.FC = () => {
   const [message, setMessage] = useState('')
   const [errors, setErrors] = useState<{ name?: string; email?: string; message?: string }>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
-  const [placeholderNotice, setPlaceholderNotice] = useState<string | null>(null)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -232,55 +231,52 @@ export const ContactSection: React.FC = () => {
                 {PORTFOLIO_DATA.contact.location}
               </p>
 
-              {/* LinkedIn & GitHub Placeholders (no fabricated URLs) */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  marginTop: 8,
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPlaceholderNotice('LinkedIn URL placeholder — connect your profile link.')
-                  }
-                  className="gobo-kicker-type"
+              {/* Real LinkedIn & GitHub Links */}
+              {(PORTFOLIO_DATA.profiles.linkedin.url || PORTFOLIO_DATA.profiles.github.url) && (
+                <div
                   style={{
-                    background: 'none',
-                    border: '1px solid var(--gobo-border)',
-                    color: 'var(--gobo-muted)',
-                    padding: '6px 10px',
-                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    marginTop: 8,
+                    flexWrap: 'wrap',
                   }}
                 >
-                  LinkedIn [Placeholder]
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPlaceholderNotice('GitHub URL placeholder — connect your profile link.')
-                  }
-                  className="gobo-kicker-type"
-                  style={{
-                    background: 'none',
-                    border: '1px solid var(--gobo-border)',
-                    color: 'var(--gobo-muted)',
-                    padding: '6px 10px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  GitHub [Placeholder]
-                </button>
-              </div>
-              {placeholderNotice && (
-                <p
-                  className="gobo-kicker-type"
-                  style={{ margin: '4px 0 0', color: 'var(--gobo-ink)' }}
-                >
-                  {placeholderNotice}
-                </p>
+                  {PORTFOLIO_DATA.profiles.linkedin.url && (
+                    <a
+                      href={PORTFOLIO_DATA.profiles.linkedin.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="gobo-kicker-type hover:!border-[#F3F3F1] hover:!text-[#F3F3F1]"
+                      style={{
+                        textDecoration: 'none',
+                        border: '1px solid var(--gobo-border)',
+                        color: 'var(--gobo-muted)',
+                        padding: '7px 12px',
+                        transition: 'color 0.2s ease, border-color 0.2s ease',
+                      }}
+                    >
+                      LinkedIn ↗
+                    </a>
+                  )}
+                  {PORTFOLIO_DATA.profiles.github.url && (
+                    <a
+                      href={PORTFOLIO_DATA.profiles.github.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="gobo-kicker-type hover:!border-[#F3F3F1] hover:!text-[#F3F3F1]"
+                      style={{
+                        textDecoration: 'none',
+                        border: '1px solid var(--gobo-border)',
+                        color: 'var(--gobo-muted)',
+                        padding: '7px 12px',
+                        transition: 'color 0.2s ease, border-color 0.2s ease',
+                      }}
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </div>

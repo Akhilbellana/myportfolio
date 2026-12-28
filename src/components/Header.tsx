@@ -80,6 +80,17 @@ export const Header: React.FC<HeaderProps> = ({ onNavigateSection }) => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolledPastHero, setScrolledPastHero] = useState(false)
   const [hiddenByScroll, setHiddenByScroll] = useState(false)
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 809.98px)').matches : false
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 809.98px)')
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
+    setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     let lastY = window.scrollY
@@ -174,8 +185,8 @@ export const Header: React.FC<HeaderProps> = ({ onNavigateSection }) => {
               href="#top"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             />
-            {/* Tablet Socials (810..1199px) */}
-            <div className="hidden min-[810px]:flex xl:hidden items-center gap-[10px]">
+            {/* Tablet Socials (810..1359px — stacks below logo so centered socials never collide with longer nav labels) */}
+            <div className="hidden min-[810px]:flex min-[1360px]:hidden items-center gap-[10px]">
               <DecodableNavLink
                 label="LeetCode"
                 href={PORTFOLIO_DATA.profiles.leetcode.url}
@@ -216,7 +227,7 @@ export const Header: React.FC<HeaderProps> = ({ onNavigateSection }) => {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.9, ease: GOBO_EASE }}
-              className="hidden xl:flex items-center gap-[10px]"
+              className="hidden min-[1360px]:flex items-center gap-[10px]"
             >
               <DecodableNavLink
                 label="LeetCode"
@@ -246,9 +257,11 @@ export const Header: React.FC<HeaderProps> = ({ onNavigateSection }) => {
             </motion.div>
 
             {/* Mobile Inline Cube */}
-            <div className="block min-[810px]:hidden">
-              <GlassCube placement="Inline" size={40} appearDelay={0.6} motion />
-            </div>
+            {isMobile && !menuOpen && (
+              <div className="block min-[810px]:hidden">
+                <GlassCube placement="Inline" size={46} appearDelay={0.6} motion />
+              </div>
+            )}
           </div>
 
           {/* Right: Desktop/Tablet Nav + CTA / Mobile Menu */}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, MotionValue, useScroll, useSpring, useTransform } from 'framer-motion'
 import {
   PORTFOLIO_DATA,
+  ProjectEntry,
   RESUME_CATEGORY_CARDS,
   ResumeCategoryCard,
 } from '../data/resume'
@@ -133,6 +134,221 @@ const CategoryCardThumbHeader: React.FC<{
     {rightSlot}
   </div>
 )
+
+const ProjectDetailDrawer: React.FC<{
+  project: ProjectEntry | null
+  onClose: () => void
+}> = ({ project, onClose }) => {
+  const closeBtnWrapRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!project) return
+    const prevFocused = document.activeElement as HTMLElement | null
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    const focusTimer = window.setTimeout(() => {
+      closeBtnWrapRef.current?.querySelector('button')?.focus()
+    }, 60)
+    return () => {
+      window.clearTimeout(focusTimer)
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+      prevFocused?.focus?.()
+    }
+  }, [project, onClose])
+
+  return (
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key="project-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: GOBO_EASE }}
+          onClick={onClose}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-drawer-title"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 55,
+            background: 'rgba(11, 10, 15, 0.78)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <motion.aside
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.42, ease: GOBO_EASE }}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: 'min(620px, 100%)',
+              height: '100%',
+              background:
+                'linear-gradient(180deg, rgba(20, 19, 26, 0.98) 0%, rgba(11, 10, 15, 0.99) 100%)',
+              borderLeft: '1px solid var(--gobo-border)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflowY: 'auto',
+              padding: '24px 30px 36px',
+            }}
+            className="max-[809px]:!border-l-0 max-[809px]:!px-4 max-[809px]:!pt-5"
+          >
+            {/* Top Bar */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 16,
+                paddingBottom: 20,
+                borderBottom: '1px solid var(--gobo-border)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span className="gobo-kicker-type" style={{ color: 'var(--gobo-ink)' }}>
+                  PROJECT {project.number}
+                </span>
+                <span className="gobo-kicker-type">/</span>
+                <span className="gobo-kicker-type">{project.category}</span>
+              </div>
+              <div ref={closeBtnWrapRef}>
+                <BracketButton
+                  text="Close"
+                  btnHeight={34}
+                  fontSize={13}
+                  spread={5}
+                  caret={false}
+                  open
+                  onClick={onClose}
+                />
+              </div>
+            </div>
+
+            {/* Ambient Tint Header Strip */}
+            <div
+              aria-hidden="true"
+              style={{
+                height: 3,
+                width: '100%',
+                marginTop: 24,
+                background: `linear-gradient(90deg, rgba(${project.tintRgb.map((v) => Math.round(v * 255)).join(', ')}, 0.9), transparent)`,
+              }}
+            />
+
+            {/* Title & Architecture */}
+            <div style={{ paddingTop: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <span className="gobo-kicker-type" style={{ color: 'var(--gobo-muted)' }}>
+                {project.architectureTag}
+                {project.date ? ` · ${project.date}` : ''}
+              </span>
+              <h3
+                id="project-drawer-title"
+                className="gobo-card-h3"
+                style={{ margin: 0, fontSize: 'clamp(28px, 3vw, 40px)', lineHeight: 1.04 }}
+              >
+                {project.title}
+              </h3>
+            </div>
+
+            {/* Metadata Table */}
+            <div style={{ paddingTop: 28, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {[
+                { k: 'CATEGORY', v: project.category },
+                ...(project.date ? [{ k: 'TIMELINE', v: project.date }] : []),
+                { k: 'ARCHITECTURE', v: project.architectureTag },
+                { k: 'TECHNOLOGIES', v: project.technologies.join(' · ') },
+              ].map((row) => (
+                <div
+                  key={row.k}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '130px 1fr',
+                    gap: 16,
+                    paddingBottom: 12,
+                    borderBottom: '1px solid var(--gobo-border)',
+                  }}
+                >
+                  <span className="gobo-kicker-type">{row.k}</span>
+                  <span className="gobo-body-p" style={{ fontSize: 14.5 }}>
+                    {row.v}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Implementation Highlights */}
+            <div style={{ paddingTop: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <span className="gobo-kicker-type" style={{ color: 'var(--gobo-ink)' }}>
+                OVERVIEW &amp; IMPLEMENTATION
+              </span>
+              <ul
+                style={{
+                  margin: 0,
+                  padding: 0,
+                  listStyle: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 14,
+                }}
+              >
+                {project.bullets.map((bullet, idx) => (
+                  <li
+                    key={idx}
+                    className="gobo-body-p"
+                    style={{
+                      fontSize: 15.5,
+                      lineHeight: 1.55,
+                      color: 'var(--gobo-ink)',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 12,
+                    }}
+                  >
+                    <span
+                      className="gobo-kicker-type"
+                      style={{ color: 'var(--gobo-muted)', marginTop: 4, flex: 'none' }}
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Technology Tags */}
+            <div style={{ paddingTop: 28, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {project.technologies.map((tech) => (
+                <span
+                  key={tech}
+                  className="gobo-kicker-type"
+                  style={{
+                    color: 'var(--gobo-ink)',
+                    border: '1px solid var(--gobo-border)',
+                    padding: '6px 10px',
+                    borderRadius: 4,
+                  }}
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
 
 interface ResumeSectionsProps {
   expandedProjectNumber: string | null
@@ -460,12 +676,24 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                     <span className="gobo-kicker-type">{proj.date ?? proj.category}</span>
                   </div>
 
-                  <h3
-                    className="gobo-item-h3"
-                    style={{ margin: 0, cursor: 'pointer', fontSize: 22 }}
-                    onClick={() => onToggleProject(isOpen ? null : proj.number)}
-                  >
-                    {proj.title}
+                  <h3 className="gobo-item-h3" style={{ margin: 0, fontSize: 22 }}>
+                    <button
+                      type="button"
+                      onClick={() => onToggleProject(proj.number)}
+                      style={{
+                        background: 'none',
+                        border: 0,
+                        padding: 0,
+                        color: 'inherit',
+                        font: 'inherit',
+                        letterSpacing: 'inherit',
+                        lineHeight: 'inherit',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {proj.title}
+                    </button>
                   </h3>
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }}>
@@ -497,8 +725,7 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                         style={{
                           fontSize: 14.5,
                           lineHeight: '1.46em',
-                          color: isOpen ? 'var(--gobo-ink)' : 'var(--gobo-muted)',
-                          transition: 'color 0.3s ease',
+                          color: 'var(--gobo-muted)',
                           display: 'flex',
                           alignItems: 'flex-start',
                           gap: 8,
@@ -509,7 +736,7 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                           style={{
                             width: 4,
                             height: 4,
-                            background: isOpen ? 'var(--gobo-ink)' : 'var(--gobo-muted)',
+                            background: 'var(--gobo-muted)',
                             marginTop: 8,
                             flex: 'none',
                           }}
@@ -521,9 +748,10 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onToggleProject(isOpen ? null : proj.number)}
+                    onClick={() => onToggleProject(proj.number)}
+                    aria-haspopup="dialog"
                     aria-expanded={isOpen}
-                    className="gobo-kicker-type"
+                    className="gobo-kicker-type hover:!text-[#F3F3F1]"
                     style={{
                       alignSelf: 'flex-start',
                       background: 'none',
@@ -531,30 +759,11 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                       padding: '4px 0',
                       color: 'var(--gobo-ink)',
                       cursor: 'pointer',
+                      transition: 'color 0.2s ease',
                     }}
                   >
-                    {isOpen ? '[ Hide summary ]' : '[ Expand details ]'}
+                    [ Open details ]
                   </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3, ease: GOBO_EASE }}
-                        style={{
-                          overflow: 'hidden',
-                          borderTop: '1px solid var(--gobo-border)',
-                          paddingTop: 10,
-                        }}
-                      >
-                        <span className="gobo-kicker-type">
-                          PROJECT {proj.number} · {proj.technologies.join(' · ')}
-                        </span>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </article>
               )
             })}
@@ -574,7 +783,8 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                 >
                   <button
                     type="button"
-                    onClick={() => onToggleProject(isOpen ? null : proj.number)}
+                    onClick={() => onToggleProject(proj.number)}
+                    aria-haspopup="dialog"
                     aria-expanded={isOpen}
                     style={{
                       width: '100%',
@@ -596,9 +806,9 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                     </span>
                     <span className="gobo-item-h3">{proj.title}</span>
                     <span className="gobo-kicker-type">{proj.technologies.join(' · ')}</span>
-                    <span className="gobo-kicker-type">{proj.date ?? 'FULL STACK'}</span>
+                    <span className="gobo-kicker-type">{proj.date ?? proj.category}</span>
                     <span className="gobo-kicker-type" style={{ color: 'var(--gobo-ink)' }}>
-                      {isOpen ? '[ – ]' : '[ + ]'}
+                      [ Open ]
                     </span>
                   </button>
 
@@ -924,6 +1134,11 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
     renderCodingProfiles(),
   ]
 
+  const activeProject =
+    expandedProjectNumber !== null
+      ? PORTFOLIO_DATA.projects.find((p) => p.number === expandedProjectNumber) ?? null
+      : null
+
   return (
     <div id="insights" style={{ position: 'relative', width: '100%' }}>
       {isDesktopOrTablet && (
@@ -1128,6 +1343,8 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
           </div>
         </div>
       )}
+
+      <ProjectDetailDrawer project={activeProject} onClose={() => onToggleProject(null)} />
     </div>
   )
 }

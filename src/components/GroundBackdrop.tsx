@@ -40,7 +40,7 @@ export const GroundBackdrop: React.FC<{ beam?: boolean }> = ({ beam = true }) =>
       />
       {beam && (
         <div
-          className="hidden xl:block"
+          className="hidden min-[1200px]:block"
           style={{
             position: 'absolute',
             left: 0,

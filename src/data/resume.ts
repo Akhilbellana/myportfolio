@@ -190,6 +190,16 @@ export const PORTFOLIO_DATA = {
       handle: 'kl2400030433',
       url: 'https://www.codechef.com/users/kl2400030433',
     },
+    linkedin: {
+      label: 'LinkedIn',
+      handle: 'bellana-akhil-279569368',
+      url: 'https://www.linkedin.com/in/bellana-akhil-279569368/',
+    },
+    github: {
+      label: 'GitHub',
+      handle: 'Akhilbellana',
+      url: 'https://github.com/Akhilbellana',
+    },
   },
   navItems: [
     {
@@ -240,7 +250,7 @@ export const PORTFOLIO_DATA = {
       category: 'React.js',
       bullets: [
         'Developed a web application for students to submit peer reviews, ratings, and project feedback.',
-        'Implemented an interactive interface to streamline peer evaluation and feedback review.',
+        'Implemented an interactive interface to streamline peer evaluation and make feedback easier to review.',
       ],
       tintRgb: [0.77, 0.22, 0.11],
       architectureTag: 'SPA · PEER EVALUATION',
@@ -252,8 +262,8 @@ export const PORTFOLIO_DATA = {
       technologies: ['Java', 'Spring Boot', 'Microservices', 'PostgreSQL', 'JWT'],
       category: 'Spring Boot',
       bullets: [
-        'Developed a Spring Boot microservices-based hotel booking platform with room availability, reservations, cancellations, and secure authentication.',
-        'Independent services manage hotel operations and reservation workflows.',
+        'Built a Spring Boot microservices platform using PostgreSQL and JWT for room availability, reservations, cancellations, and secure authentication.',
+        'Designed independent services to manage hotel operations and coordinate reservation workflows.',
       ],
       tintRgb: [0.0, 0.66, 0.6],
       architectureTag: 'MICROSERVICES · JWT',
@@ -264,7 +274,8 @@ export const PORTFOLIO_DATA = {
       technologies: ['React', 'Node.js', 'Express.js', 'MongoDB'],
       category: 'MERN Stack',
       bullets: [
-        'Developed a system to manage campus jobs, student applications, and administrative workflows, including authentication and application tracking.',
+        'Built a React and Node.js application using Express.js and MongoDB to manage campus jobs, student applications, and administrative workflows.',
+        'Implemented authentication and application tracking to simplify coordination between students and administrators.',
       ],
       tintRgb: [0.94, 0.63, 0.24],
       architectureTag: 'FULL STACK · EXPRESS',
@@ -291,6 +302,10 @@ export const PORTFOLIO_DATA = {
       category: 'Tools',
       items: ['Git', 'GitHub', 'Eclipse', 'VS Code'],
     },
+    {
+      category: 'Soft Skills',
+      items: ['Problem Solving', 'Analytical Thinking', 'Teamwork', 'Leadership', 'Communication'],
+    },
   ] satisfies SkillGroup[],
   coursework: [
     'Object-Oriented Programming',
@@ -305,15 +320,15 @@ export const PORTFOLIO_DATA = {
   ] satisfies CertificationEntry[],
   achievements: [
     {
-      title: 'Smart India Hackathon — 2025 & 2026',
+      title: 'Smart India Hackathon (SIH) 2025 & 2026 – Internal Round Finalist',
       description:
-        'Selected as an Internal Round Finalist in both years, among the top 50 teams at the university level.',
+        'Selected among the top 50 teams at the university level in both 2025 and 2026.',
       tag: '2025 & 2026 · TOP 50',
     },
     {
       title: 'Autonomous Systems, Embedded Intelligence & Real-Time Networks',
       description:
-        'Collaborated on interdisciplinary learning involving autonomous navigation, edge intelligence, secure real-time networks, and embedded control systems.',
+        'Collaborated on interdisciplinary learning activities involving autonomous navigation, edge intelligence, secure real-time networks, and embedded control systems.',
       tag: 'INTERDISCIPLINARY LEARNING',
     },
   ] satisfies AchievementEntry[],
