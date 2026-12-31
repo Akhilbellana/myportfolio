@@ -99,6 +99,7 @@ const CurvedHorizontalPanel: React.FC<CurvedHorizontalPanelProps> = ({
           </>
         )}
         <div
+          data-panel-scroll="1"
           style={{
             position: 'relative',
             zIndex: 1,
@@ -106,6 +107,7 @@ const CurvedHorizontalPanel: React.FC<CurvedHorizontalPanelProps> = ({
             height: '100%',
             overflowY: 'auto',
             overflowX: 'hidden',
+            overscrollBehaviorY: 'auto',
             padding: '24px 30px',
           }}
         >
@@ -397,12 +399,14 @@ interface ResumeSectionsProps {
   expandedProjectNumber: string | null
   onToggleProject: (num: string | null) => void
   onJumpToPanelRef?: React.MutableRefObject<((panelIndex: number, instant?: boolean) => void) | null>
+  trackRefExternal?: React.RefObject<HTMLDivElement | null>
 }
 
 export const ResumeSections: React.FC<ResumeSectionsProps> = ({
   expandedProjectNumber,
   onToggleProject,
   onJumpToPanelRef,
+  trackRefExternal,
 }) => {
   const [projectView, setProjectView] = useState<'grid' | 'list'>('grid')
   const [activeSkillIdx, setActiveSkillIdx] = useState<number>(0)
@@ -411,7 +415,9 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
     typeof window !== 'undefined' ? window.innerWidth >= 810 : true
   )
 
-  const trackRef = useRef<HTMLDivElement>(null)
+  const internalTrackRef = useRef<HTMLDivElement>(null)
+  const trackRef = trackRefExternal ?? internalTrackRef
+  const stickyStageRef = useRef<HTMLDivElement>(null)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const scrubbingRef = useRef(false)
 
@@ -434,31 +440,8 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
     mass: 0.45,
   })
 
-  // 8 panels -> 0% .. -700% with gentle reading plateaus on each panel
-  const inputStops = [
-    0, 0.025, 0.12, 0.165, 0.26, 0.305, 0.405, 0.45, 0.55, 0.595, 0.695, 0.74, 0.835, 0.88, 0.975,
-    1,
-  ]
-  const outputStops = [
-    '0%',
-    '0%',
-    '-100%',
-    '-100%',
-    '-200%',
-    '-200%',
-    '-300%',
-    '-300%',
-    '-400%',
-    '-400%',
-    '-500%',
-    '-500%',
-    '-600%',
-    '-600%',
-    '-700%',
-    '-700%',
-  ]
-
-  const trackX = useTransform(smoothProgress, inputStops, outputStops)
+  // 8 panels -> 0% .. -700% with linear continuous tracking so small swipes move immediately
+  const trackX = useTransform(smoothProgress, [0, 1], ['0%', '-700%'])
   const tickLeft = useTransform(smoothProgress, [0, 1], ['0%', '100%'])
 
   useEffect(() => {
@@ -504,8 +487,123 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
     const trackRect = el.getBoundingClientRect()
     const startY = window.scrollY + trackRect.top
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
-    window.scrollTo({ top: startY + norm * scrollable, behavior: 'auto' })
+    window.scrollTo({ top: startY + norm * scrollable, behavior: 'instant' as ScrollBehavior })
   }
+
+  // Bridge horizontal wheel/trackpad swipes (deltaX), Shift+wheel, and vertical wheel
+  // across the sticky horizontal stage without trapping scroll inside cards.
+  useEffect(() => {
+    if (!isDesktopOrTablet) return
+    const stageEl = stickyStageRef.current
+    const trackEl = trackRef.current
+    if (!stageEl || !trackEl) return
+
+    const onWheel = (e: WheelEvent) => {
+      const rect = trackEl.getBoundingClientRect()
+      const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight)
+      const startY = window.scrollY + rect.top
+      const endY = startY + scrollable
+      const currentY = window.scrollY
+
+      // Normalize wheel delta modes (pixel=0, line=1, page=2)
+      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight * 0.85 : 1
+      const rawX = e.deltaX * unit
+      const rawY = e.deltaY * unit
+
+      // Treat horizontal swipes or Shift+Wheel as direct horizontal navigation
+      const isHorizontalIntent =
+        Math.abs(rawX) > Math.abs(rawY) && Math.abs(rawX) > 0.5
+      const isShiftWheel = e.shiftKey && Math.abs(rawY) > 0.5
+      const delta = isHorizontalIntent ? rawX : isShiftWheel ? rawY : rawY
+
+      if (Math.abs(delta) < 0.5) return
+
+      // Allow inner vertical scrolling inside a panel only for vertical wheel when content overflows
+      if (!isHorizontalIntent && !isShiftWheel) {
+        const target = e.target as HTMLElement | null
+        const scrollableInner = target?.closest<HTMLElement>('[data-panel-scroll="1"]')
+        if (scrollableInner && scrollableInner.scrollHeight > scrollableInner.clientHeight + 2) {
+          const canScrollDown =
+            scrollableInner.scrollTop + scrollableInner.clientHeight <
+            scrollableInner.scrollHeight - 2
+          const canScrollUp = scrollableInner.scrollTop > 2
+          if ((delta > 0 && canScrollDown) || (delta < 0 && canScrollUp)) {
+            return
+          }
+        }
+      }
+
+      // Let user scroll cleanly out of the stage into Hero (above) or Contact (below)
+      const inStage = rect.top <= 60 && rect.bottom >= window.innerHeight - 60
+      if (!inStage) return
+
+      const atStart = currentY <= startY + 1
+      const atEnd = currentY >= endY - 1
+      if ((delta < 0 && atStart) || (delta > 0 && atEnd)) {
+        if (isHorizontalIntent || isShiftWheel) e.preventDefault()
+        return
+      }
+
+      e.preventDefault()
+      const nextY = Math.max(startY, Math.min(endY, currentY + delta))
+      window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior })
+    }
+
+    stageEl.addEventListener('wheel', onWheel, { passive: false })
+
+    // Also support smooth click-and-drag left/right directly on the horizontal stage
+    let dragging = false
+    let dragStartX = 0
+    let dragStartY = 0
+    let dragMoved = false
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 || e.pointerType === 'touch') return
+      const target = e.target as HTMLElement | null
+      if (target?.closest('button, a, input, textarea, select, [role="slider"]')) return
+      dragging = true
+      dragMoved = false
+      dragStartX = e.clientX
+      dragStartY = window.scrollY
+      stageEl.style.cursor = 'grabbing'
+      stageEl.style.userSelect = 'none'
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return
+      const dx = e.clientX - dragStartX
+      if (Math.abs(dx) > 4) dragMoved = true
+      if (!dragMoved) return
+      const rect = trackEl.getBoundingClientRect()
+      const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight)
+      const startY = window.scrollY + rect.top
+      const endY = startY + scrollable
+      const nextY = Math.max(startY, Math.min(endY, dragStartY - dx * 2.2))
+      window.scrollTo({ top: nextY, behavior: 'instant' as ScrollBehavior })
+    }
+
+    const endDrag = () => {
+      if (!dragging) return
+      dragging = false
+      stageEl.style.cursor = ''
+      stageEl.style.userSelect = ''
+    }
+
+    stageEl.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerup', endDrag)
+    window.addEventListener('pointercancel', endDrag)
+
+    return () => {
+      stageEl.removeEventListener('wheel', onWheel)
+      stageEl.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', endDrag)
+      window.removeEventListener('pointercancel', endDrag)
+      stageEl.style.cursor = ''
+      stageEl.style.userSelect = ''
+    }
+  }, [isDesktopOrTablet, trackRef])
 
   /* 01: ABOUT ME (Gobo Case-Study Metadata Layout matching Image 3) */
   const renderAboutMe = () => {
@@ -1206,6 +1304,7 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
           }}
         >
           <div
+            ref={stickyStageRef}
             style={{
               position: 'sticky',
               top: 0,
@@ -1281,9 +1380,47 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                <span className="gobo-kicker-type" style={{ color: 'var(--gobo-ink)' }}>
-                  {RESUME_CATEGORY_CARDS[activePanel].number} / 08
-                </span>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <button
+                    type="button"
+                    aria-label="Previous section"
+                    disabled={activePanel === 0}
+                    onClick={() => scrollToPanelIndex(Math.max(0, activePanel - 1))}
+                    className="gobo-kicker-type"
+                    style={{
+                      background: 'none',
+                      border: '1px solid var(--gobo-border)',
+                      borderRadius: 3,
+                      padding: '2px 6px',
+                      cursor: activePanel === 0 ? 'default' : 'pointer',
+                      color: activePanel === 0 ? 'var(--gobo-dim)' : 'var(--gobo-ink)',
+                      opacity: activePanel === 0 ? 0.45 : 1,
+                    }}
+                  >
+                    ←
+                  </button>
+                  <span className="gobo-kicker-type" style={{ color: 'var(--gobo-ink)' }}>
+                    {RESUME_CATEGORY_CARDS[activePanel].number} / 08
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next section"
+                    disabled={activePanel === LAST_PANEL_IDX}
+                    onClick={() => scrollToPanelIndex(Math.min(LAST_PANEL_IDX, activePanel + 1))}
+                    className="gobo-kicker-type"
+                    style={{
+                      background: 'none',
+                      border: '1px solid var(--gobo-border)',
+                      borderRadius: 3,
+                      padding: '2px 6px',
+                      cursor: activePanel === LAST_PANEL_IDX ? 'default' : 'pointer',
+                      color: activePanel === LAST_PANEL_IDX ? 'var(--gobo-dim)' : 'var(--gobo-ink)',
+                      opacity: activePanel === LAST_PANEL_IDX ? 0.45 : 1,
+                    }}
+                  >
+                    →
+                  </button>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                   {RESUME_CATEGORY_CARDS.map((item, idx) => (
                     <button
@@ -1330,6 +1467,21 @@ export const ResumeSections: React.FC<ResumeSectionsProps> = ({
                 }}
                 onPointerCancel={() => {
                   scrubbingRef.current = false
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') {
+                    e.preventDefault()
+                    scrollToPanelIndex(Math.min(LAST_PANEL_IDX, activePanel + 1))
+                  } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault()
+                    scrollToPanelIndex(Math.max(0, activePanel - 1))
+                  } else if (e.key === 'Home') {
+                    e.preventDefault()
+                    scrollToPanelIndex(0)
+                  } else if (e.key === 'End') {
+                    e.preventDefault()
+                    scrollToPanelIndex(LAST_PANEL_IDX)
+                  }
                 }}
                 style={{
                   position: 'relative',
