@@ -6,10 +6,12 @@ import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { ResumeSections } from './components/ResumeSections'
 import { SplashSquares } from './components/SplashSquares'
+import { CompanionOverlay } from './sprites'
 
 export function App() {
   const [expandedProjectNumber, setExpandedProjectNumber] = useState<string | null>(null)
   const jumpToPanelRef = useRef<((panelIndex: number, instant?: boolean) => void) | null>(null)
+  const horizontalTrackRef = useRef<HTMLDivElement>(null)
 
   const navigateToSection = useCallback((id: string, instant = false) => {
     const panelMap: Record<string, number> = {
@@ -70,10 +72,15 @@ export function App() {
           expandedProjectNumber={expandedProjectNumber}
           onToggleProject={setExpandedProjectNumber}
           onJumpToPanelRef={jumpToPanelRef}
+          trackRefExternal={horizontalTrackRef}
         />
         <ContactSection />
       </main>
       <Footer onNavigateSection={navigateToSection} />
+      <CompanionOverlay
+        horizontalTrackRef={horizontalTrackRef}
+        hidden={expandedProjectNumber !== null}
+      />
     </div>
   )
 }

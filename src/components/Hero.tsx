@@ -9,6 +9,7 @@ import {
 import { GOBO_EASE } from '../utils/decodeText'
 import { GlassCube } from './GlassCube'
 import { StripProgress, WorkStrip } from './WorkStrip'
+import { HeroSuperSonic } from '../sprites'
 
 const HERO_OPENING = {
   identity: 'Computer Science Undergraduate | Software Developer',
@@ -99,6 +100,9 @@ export const Hero: React.FC<HeroProps> = ({ onSelectCard, onNavigateSection }) =
           onSelectCard={onSelectCard}
         />
       </div>
+
+      {/* Super Sonic cruising along the top edge of the Hero curved card strip */}
+      <HeroSuperSonic />
 
       {/* Desktop/Tablet 3D Glass Cube */}
       {isDesktopOrTablet && (
